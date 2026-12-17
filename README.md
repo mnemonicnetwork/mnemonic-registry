@@ -5,7 +5,13 @@
 
 **Compute once. Reuse the result.** Mnemonic Network is a working registry for deterministic matrix jobs. It identifies a workload before running it, reuses matching outputs or intermediate products, and lets a browser verify the bytes it retrieves.
 
-Try **Try a free lookup** on the homepage. It fetches a saved 256 × 256 matrix product and checks its SHA-256 digest in your browser. No wallet is required.
+Select **Try a free lookup** on the homepage. It fetches a saved 256 × 256 matrix product and checks its SHA-256 digest in your browser. No wallet is required.
+
+## Check the evidence
+
+[Reproduce the benchmark](evidence/README.md) or run `python3 scripts/reference.py --live` without installing any npm dependencies. A separate Python implementation compares all 262,144 bytes of a public matrix product with a locally computed reference.
+
+In a local 512 × 512 ReLU benchmark, median fresh computation took 227.84 ms. Reading and verifying the cached product before applying ReLU took 3.95 ms. Reading and verifying the final result took 0.45 ms. These figures exclude network and payment latency.
 
 ## What is running
 
