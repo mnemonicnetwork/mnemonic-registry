@@ -1,4 +1,8 @@
 # Mnemonic Network
+[Network Observatory](https://mnemonic-network.vercel.app/observatory.html) · [Metrics and proof format](OBSERVATORY.md) · [Benchmarks](evidence/)
+
+Production uses two private Vercel Blob stores. SQLite is local only. Run `npm run coverage` with Node 24 and Python 3 for differential and recovery tests.
+
 
 [![Verify](https://github.com/mnemonicnetwork/mnemonic-compute/actions/workflows/verify.yml/badge.svg)](https://github.com/mnemonicnetwork/mnemonic-compute/actions/workflows/verify.yml)
 [Live application](https://mnemonic-network.vercel.app/) · [Registry](https://mnemonic-network.vercel.app/#registry) · [Protocol](https://mnemonic-network.vercel.app/#protocol) · [Mainnet health](https://mnemonic-network.vercel.app/api/health)

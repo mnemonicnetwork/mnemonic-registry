@@ -15,7 +15,9 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run build
-      - run: npm test
+      - run: npm run coverage | tee coverage.txt
+        shell: bash
+      - run: tail -25 coverage.txt >> "$GITHUB_STEP_SUMMARY"
       - run: npm run verify
       - run: npm audit --audit-level=high
       - name: Cross-check the reference vector in Python
@@ -31,3 +33,5 @@ jobs:
           persist-credentials: false
       - name: Compare production tensor bytes against the Python reference
         run: python3 scripts/reference.py --live
+      - name: Verify published membership vector
+        run: node scripts/check-proof.mjs evidence/manifest.json 6b501fd0c152af380512f198457330781d24c7c4c265d74c0a1bda62be18ce4f
