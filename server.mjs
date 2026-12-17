@@ -10,7 +10,14 @@ const local = !process.env.PEER_URL,
     process.env.PEER_URL || `http://127.0.0.1:${process.env.PEER_PORT || 8942}`,
   key = process.env.PEER_KEY || randomUUID();
 if (local) {
-  const child = fork("./peer.mjs", { env: { ...process.env, PEER_KEY: key } });
+  const child = fork("./peer.mjs", {
+    env: {
+      PEER_KEY: key,
+      PEER_PORT: process.env.PEER_PORT,
+      PEER_DIR: process.env.PEER_DIR,
+      PEER_TIMEOUT_MS: process.env.PEER_TIMEOUT_MS,
+    },
+  });
   process.on("exit", () => child.kill());
   await new Promise((resolve, reject) => {
     child.once("message", resolve);
@@ -41,6 +48,7 @@ async function replica(digest, body) {
       method: body ? "PUT" : "GET",
       body,
       signal: AbortSignal.timeout(3000),
+      redirect: "error",
     });
     if (!r.ok) return null;
     if (body) return true;

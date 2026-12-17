@@ -212,11 +212,7 @@ export default async function handler(req, res) {
   } catch (e) {
     if (e instanceof InputError)
       return res.status(400).json({ error: e.message });
-    console.error(
-      "Mnemonic API",
-      e.name,
-      e.message?.slice(0, 90).replace(/https?:\S+/g, "[endpoint]"),
-    );
+    console.error("Mnemonic API request failed");
     return res
       .status(503)
       .json({ error: "Request failed. Check the signature or retry shortly." });

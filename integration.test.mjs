@@ -67,3 +67,84 @@ test(
     );
   },
 );
+
+test(
+  "replica enforces credentials, aggregate upload size and an absolute deadline",
+  { timeout: 12000 },
+  async (t) => {
+    const { randomUUID } = await import("node:crypto");
+    const { fork } = await import("node:child_process");
+    const { request } = await import("node:http");
+    const key = randomUUID(),
+      dir = await mkdtemp(join(tmpdir(), "peer-check-"));
+    const child = fork("./peer.mjs", {
+      silent: true,
+      env: {
+        PEER_DIR: dir,
+        PEER_KEY: key,
+        PEER_PORT: "18943",
+        PEER_TIMEOUT_MS: "600",
+      },
+    });
+    let logs = "";
+    for (const stream of [child.stdout, child.stderr])
+      stream.on("data", (b) => (logs += b));
+    t.after(async () => {
+      if (child.exitCode === null) {
+        const exited = once(child, "exit");
+        child.kill();
+        await exited;
+      }
+      await rm(dir, { recursive: true, force: true });
+      assert(!logs.includes(key));
+    });
+    await once(child, "message", { signal: AbortSignal.timeout(4000) });
+    const blob = Buffer.alloc(1048576, 17),
+      url = "http://127.0.0.1:18943/" + hash(blob),
+      headers = { authorization: "Bearer " + key };
+    assert.equal((await fetch(url)).status, 401);
+    assert.equal((await fetch(url, { headers, method: "DELETE" })).status, 405);
+    assert.equal(
+      (await fetch(url, { headers, method: "PUT", body: "wrong" })).status,
+      422,
+    );
+    assert.equal(
+      (
+        await fetch(url, {
+          headers,
+          method: "PUT",
+          body: Buffer.alloc(blob.length + 1),
+        })
+      ).status,
+      413,
+    );
+    function stream(slow) {
+      return new Promise((resolve, reject) => {
+        const req = request(url, { method: "PUT", headers }, (res) => {
+          res.resume();
+          resolve(res.statusCode);
+        });
+        req.on("error", reject);
+        if (slow) {
+          req.write("a");
+          const interval = setInterval(() => req.write("b"), 60);
+          req.on("close", () => clearInterval(interval));
+        } else {
+          req.write(blob.subarray(0, 700000));
+          req.end(blob.subarray(600000));
+        }
+      });
+    }
+    assert.equal(await stream(false), 413);
+    assert.equal(await stream(true), 408);
+    assert.equal((await fetch(url, { headers })).status, 404);
+    assert.equal(
+      (await fetch(url, { headers, method: "PUT", body: blob })).status,
+      200,
+    );
+    assert.deepEqual(
+      Buffer.from(await (await fetch(url, { headers })).arrayBuffer()),
+      blob,
+    );
+  },
+);
