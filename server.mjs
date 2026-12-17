@@ -1,3 +1,5 @@
+import { terms } from "./public/economy.js";
+import { report, balance, processBurn } from "./mining.mjs";
 import fs from "node:fs";
 import http from "node:http";
 import { fork } from "node:child_process";
@@ -10,6 +12,7 @@ const assets = new Map(
     "index.html",
     "observatory.html",
     "app.js",
+    "economy.js",
     "sol.js",
     "tree.js",
     "observatory.js",
@@ -77,6 +80,24 @@ async function replica(digest, body) {
     return null;
   }
 }
+db.exec("CREATE TABLE IF NOT EXISTS burns(seq INTEGER PRIMARY KEY,data TEXT)");
+function mining() {
+  return balance(
+    report(
+      all(),
+      db
+        .prepare(
+          "SELECT sig,data FROM tickets WHERE sig IS NOT NULL ORDER BY rowid",
+        )
+        .all()
+        .map((t) => ({ ...JSON.parse(t.data), sig: t.sig })),
+    ),
+    db
+      .prepare("SELECT data FROM burns ORDER BY seq")
+      .all()
+      .map((r) => JSON.parse(r.data)),
+  );
+}
 function primary(digest) {
   try {
     const b = fs.readFileSync("data/blocks/" + digest);
@@ -117,17 +138,7 @@ async function execute(body) {
   const { price = 0, owner = "", signature = "" } = body;
   if (!Number.isSafeInteger(price) || price < 0 || price > 1e9)
     throw Error("Invalid price");
-  if (price)
-    signed(
-      owner,
-      "Mnemonic Network\nPublish " +
-        id +
-        "\nPrice " +
-        price +
-        " lamports\nRecipient " +
-        owner,
-      signature,
-    );
+  if (price) signed(owner, terms(id, price, owner), signature);
   locks.add(id);
   try {
     const base = idOf({ ...s, op: "product" }),
@@ -150,6 +161,7 @@ async function execute(body) {
       ms,
       size: out.length,
       price,
+      ...(price ? { plan: 1 } : {}),
       owner: price ? owner : null,
       signature: price ? signature : null,
       created: Date.now(),
@@ -201,6 +213,7 @@ http
         );
         return res.end(fs.readFileSync("public/" + file));
       }
+      if (path === "/api/mining") return send(mining());
       if (path === "/api/observatory") {
         const { snapshot } = await import("./observe.mjs");
         const paid = db
@@ -230,6 +243,14 @@ http
         if (str.length > 4096) throw Error("Payload too large");
       }
       const b = JSON.parse(str);
+      if (path === "/api/burn")
+        return send(
+          await processBurn(b, mining(), (n, data) =>
+            db
+              .prepare("INSERT INTO burns VALUES(?,?)")
+              .run(n, JSON.stringify(data)),
+          ),
+        );
       if (path === "/api/run") {
         const result = await execute(b);
         events.push([
@@ -270,6 +291,7 @@ http
             id: r.id,
             owner: r.owner,
             price: r.price,
+            plan: r.plan,
             note: "memory:" + ticket + ":" + r.id,
           };
         if (
@@ -313,10 +335,15 @@ http
               throw Error(
                 "Payment unconfirmed or mismatched. Retry verification without paying again.",
               );
-            db.prepare("UPDATE tickets SET sig=? WHERE id=?").run(
-              b.sig,
-              b.ticket,
+            await read(r.digest);
+            invoice.slot = tx.slot;
+            invoice.verified = true;
+            invoice.replicated = !!(
+              primary(r.digest) && (await replica(r.digest))
             );
+            db.prepare(
+              "UPDATE tickets SET sig=?,data=? WHERE id=? AND sig IS NULL",
+            ).run(b.sig, JSON.stringify(invoice), b.ticket);
           }
         }
         const bytes = await read(r.digest);

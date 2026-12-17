@@ -1,3 +1,4 @@
+import { payouts } from "./public/economy.js";
 import bs58 from "bs58";
 import { ed25519 } from "@noble/curves/ed25519";
 export function validKey(addr) {
@@ -50,16 +51,22 @@ export function matches(tx, invoice) {
   const list = m.instructions.filter(
     (i) => i.programId !== "ComputeBudget111111111111111111111111111111",
   );
-  const [pay, note] = list,
-    info = pay?.parsed?.info;
+  const note = list.pop(),
+    expected = payouts(invoice);
   return (
-    list.length === 2 &&
-    pay.programId === "11111111111111111111111111111111" &&
-    pay.parsed?.type === "transfer" &&
-    info.source === invoice.buyer &&
-    info.destination === invoice.owner &&
-    info.lamports === invoice.price &&
-    note.programId === memo &&
-    note.parsed === invoice.note
+    note?.programId === memo &&
+    note.parsed === invoice.note &&
+    expected.length === list.length &&
+    expected.every(([dest, value], n) => {
+      const pay = list[n],
+        info = pay.parsed?.info;
+      return (
+        pay.programId === "11111111111111111111111111111111" &&
+        pay.parsed?.type === "transfer" &&
+        info?.source === invoice.buyer &&
+        info.destination === dest &&
+        info.lamports === value
+      );
+    })
   );
 }

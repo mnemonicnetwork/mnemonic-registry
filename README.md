@@ -114,3 +114,11 @@ The operator controls the catalog and payment records. No escrow or automatic re
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for changes and [SECURITY.md](SECURITY.md) for private reporting. Original code is under the [ISC license](LICENSE). The build copies Newsreader and IBM Plex Mono together with their SIL Open Font Licenses from Fontsource. Third-party dependencies retain their own licenses.
+
+### Memory Mining and Recall-to-Burn
+
+Open /#mining or GET /api/mining. Plan 1 listings sign the fee terms. Use multiples of 20 lamports for exact allocation. Older signed entries retain full publisher payout. A 0.01 SOL purchase sends 0.007 to the publisher and three transfers of 0.0015, 0.001 and 0.0005 SOL to the shared operator wallet DebXYMH8qdcLXpjAAx9Gna2pbTGDNAaEB9mg8UbxgnDy. The three amounts account for buybacks, storage and treasury respectively. The operator controls the wallet and manually distributes storage rewards. These amounts are accounting allocations without on-chain segregation.
+
+Discovery uses 4 log2(1 + unique paying wallets) + 2 log2(1 + verified buyer–record pairs) + average fraction of available digest-checked replicas + log2(1 + estimated MFLOPs avoided). Each pair counts once. A verified reuse is a paid server retrieval with a matching SHA-256 digest. Actual downstream usage, identities and time saved cannot be inferred. Estimates assume full matrix recomputation, counting two operations per multiply-add. Wallet splitting can affect rankings. Ranking never increases payout or issues tokens.
+
+Reserve operations require manual wallet approval. Reconcile outstanding swaps before spending. Only use SOL allocated to this project. The dashboard recognizes direct Jupiter V6 swaps with an explicit native SOL wrap and one checked wrapped SOL input transfer. Paste a finalized signature to prepare a checked burn for the exact increase in MNEMO (UTeNEHXhncRaZJ1kkrD92UZYAekEiTx1twSRKWiecpu). Verify again after finalization. Preserve both signatures and use one operator session. If interrupted, check the wallet before retrying. The two transactions are separate. Unregistered swaps do not reduce the displayed allocation. Cloud reporting stops at 500 receipts and disables reconciliation if truncated.

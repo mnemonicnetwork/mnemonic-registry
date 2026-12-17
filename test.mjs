@@ -77,3 +77,166 @@ test("unsigned retrieval uses exactly the invoice amount, recipient and memo", a
   assert.equal(note.data.toString(), "memory:receipt");
   assert(tx.serializeMessage().length > 0);
 });
+
+import { report, purchase, verifyBurn, balance } from "./mining.mjs";
+import { payouts, reserve, mint, terms, split } from "./public/economy.js";
+test("four exact transfers, one invoice and no substitutions", async () => {
+  globalThis.window = {};
+  const { transfer } = await import("./wallet.js");
+  const i = {
+    owner: PublicKey.unique().toString(),
+    buyer: PublicKey.unique().toString(),
+    price: 10000000,
+    plan: 1,
+    note: "memory:test",
+    blockhash: PublicKey.unique().toString(),
+  };
+  assert.throws(() => split(21));
+  assert(terms("test", i.price, i.owner).includes(reserve));
+  const tx = transfer(i);
+  assert.deepEqual(
+    tx.instructions.slice(0, 4).map((x) => Number(x.data.readBigUInt64LE(4))),
+    [7000000, 1500000, 1000000, 500000],
+  );
+  assert(tx.serializeMessage().length < 1100);
+  const instructions = payouts(i).map(([destination, lamports]) => ({
+    programId: "11111111111111111111111111111111",
+    parsed: {
+      type: "transfer",
+      info: { source: i.buyer, destination, lamports },
+    },
+  }));
+  instructions.push({ programId: memo, parsed: i.note });
+  const parsed = {
+    meta: { err: null },
+    transaction: {
+      message: {
+        accountKeys: [{ signer: true, pubkey: i.buyer }],
+        instructions,
+      },
+    },
+  };
+  assert(matches(parsed, i));
+  for (let j = 0; j < 4; j++) {
+    const bad = structuredClone(parsed);
+    bad.transaction.message.instructions[j].parsed.info.lamports++;
+    assert(!matches(bad, i));
+  }
+  instructions[1].parsed.info.destination = i.buyer;
+  assert(!matches(parsed, i));
+});
+test("paid earnings count separate purchases, discovery discounts repeated buyer and workload pairs", () => {
+  const r = {
+    id: "a",
+    plan: 1,
+    owner: "o",
+    price: 100,
+    s: { op: "product", n: 64 },
+  };
+  const t = { ...r, buyer: "b", verified: true, replicated: true, sig: "1" };
+  const d = report(
+    [r],
+    [
+      t,
+      t,
+      { ...t, sig: "2" },
+      { ...t, buyer: "c", sig: "3", replicated: false },
+      { ...t, buyer: "o", sig: "4" },
+    ],
+  );
+  assert.deepEqual(d.totals, {
+    publisher: 210,
+    buyback: 45,
+    storage: 30,
+    treasury: 15,
+  });
+  assert.equal(d.rankings[0].unique, 2);
+  assert.equal(d.rankings[0].reuses, 2);
+  assert.equal(d.rankings[0].availability, 0.75);
+  assert.equal(d.rankings[0].flops, 4 * 64 ** 3);
+  assert.equal(balance(d, [{ spent: 20 }]).available, 25);
+});
+test("burn proof binds the exact MNEMO increase and swap memo", async () => {
+  const programId = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+  const source = PublicKey.unique().toString();
+  const tx = {
+    transaction: {
+      message: {
+        accountKeys: [{ pubkey: reserve }, { pubkey: source }],
+        instructions: [
+          { programId: "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4" },
+          {
+            programId: "11111111111111111111111111111111",
+            parsed: {
+              type: "transfer",
+              info: { source: reserve, destination: "wrap", lamports: 500 },
+            },
+          },
+        ],
+      },
+    },
+    meta: {
+      innerInstructions: [
+        {
+          instructions: [
+            {
+              programId,
+              parsed: {
+                type: "transferChecked",
+                info: {
+                  authority: reserve,
+                  source: "wrap",
+                  mint: "So11111111111111111111111111111111111111112",
+                  tokenAmount: { amount: "500" },
+                },
+              },
+            },
+          ],
+        },
+      ],
+      preTokenBalances: [{ accountIndex: 1, uiTokenAmount: { amount: "10" } }],
+      postTokenBalances: [
+        {
+          mint,
+          programId,
+          owner: reserve,
+          accountIndex: 1,
+          uiTokenAmount: { amount: "123", decimals: 6 },
+        },
+      ],
+    },
+  };
+  const q = { ...purchase(tx), swap: "test" };
+  assert.equal(q.amount, "113");
+  const { burnTx } = await import("./wallet.js");
+  assert.equal(
+    burnTx({ ...q, blockhash: source }).instructions[0].data.readBigUInt64LE(1),
+    113n,
+  );
+  const burn = {
+    transaction: {
+      message: {
+        instructions: [
+          {
+            programId,
+            parsed: {
+              type: "burnChecked",
+              info: {
+                account: source,
+                mint,
+                authority: reserve,
+                tokenAmount: { amount: "113", decimals: 6 },
+              },
+            },
+          },
+          { programId: memo, parsed: "mnemo:test" },
+        ],
+      },
+    },
+  };
+  verifyBurn(burn, q);
+  assert.throws(() => verifyBurn(burn, { ...q, swap: "other" }));
+  assert.throws(() => verifyBurn(burn, { ...q, amount: "112" }));
+  tx.meta.postTokenBalances[0].mint = reserve;
+  assert.throws(() => purchase(tx));
+});

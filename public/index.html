@@ -72,7 +72,7 @@
       <a href="#welcome" class="menuLogo">◈</a
       ><a href="#welcome">Introduction</a><a href="#home">Visual explorer</a
       ><a href="#registry">Registry</a><a href="#compute">Compute</a
-      ><a href="/observatory.html">Observatory</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
+      ><a href="/observatory.html">Observatory</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
       ><a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
       <button id="wallet">Connect wallet</button>
@@ -173,13 +173,13 @@
             type="number"
             min="0"
             max="1"
-            step="0.000000001"
+            step="0.000000020"
             value="0"
             required
         /></label>
         <p>
           New jobs publish their parameters to this registry. Paid listings
-          require a signed publisher message. Choose a new seed for a distinct
+          pay you 70%. The remaining 30% funds buybacks (15%), storage (10%) and treasury (5%). Choose a new seed for a distinct
           workload.
         </p>
         <button id="submit" class="primary">Execute & publish</button>
@@ -191,6 +191,31 @@
         <div id="result" role="status"></div>
       </section>
     </div>
+  </main>
+  <main id="mining" hidden>
+    <small>05　/　Marketplace economics</small>
+    <h2>Memory Mining</h2>
+    <div class="layout">
+      <section>
+        <h3>Recall-to-Burn</h3>
+        <p>Each paid recall pays the publisher directly. The remaining SOL goes to a shared reserve for buybacks, storage and treasury.</p>
+        <div style="height:14px;background:linear-gradient(to right,#96f7ad 70%,#151515 70% 85%,#aaa 85% 95%,#eee 95%)"></div>
+        <div id="allocations" aria-live="polite">Reading receipts…</div>
+        <details><summary>Reserve operations</summary>
+          <p>Only the reserve operator should swap accumulated SOL. Check outstanding swaps first. Use a direct Jupiter V6 route with native SOL and a checked wrapped SOL transfer. Other routes cannot be reconciled here.</p>
+          <a id="swapLink" target="_blank" rel="noopener">Open SOL / MNEMO on Jupiter</a>
+          <label>Finalized swap signature<input id="swapSig" autocomplete="off"></label>
+          <label>Existing burn signature, if signed<input id="burnSig" autocomplete="off"></label>
+          <button id="burnAction" class="primary">Review or verify burn</button>
+          <p id="burnStatus" role="status"></p>
+        </details>
+      </section>
+      <section><h3>Publisher discovery</h3>
+        <p>Rankings use distinct buyer wallets, verified buyer–record pairs, replica availability at retrieval and estimated work saved. Scores change visibility only. No token emissions.</p>
+        <div id="leaders"></div>
+      </section>
+    </div>
+    <section><h3>Settlement receipts</h3><div id="receipts"></div></section>
   </main>
   <main id="storage" hidden>
     <small>03　/　Content-addressed blocks</small>
@@ -226,7 +251,7 @@
       </p>
       <h3>Settlement</h3>
       <p>
-        Phantom signs a mainnet SOL transfer directly to the listed publisher
+        Phantom signs the SOL split shown at checkout (older listings pay the publisher in full)
         with a unique invoice memo. A finalized transaction and buyer signature
         unlock the download. Keep this browser’s site data for repeat access.
         Payment buys retrieval, not secrecy. Anyone can recompute public

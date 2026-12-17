@@ -1,3 +1,4 @@
+import { terms, reserve, mint } from "./economy.js";
 const $ = (id) => document.getElementById(id),
   names = {
     product: "Matrix product",
@@ -62,7 +63,7 @@ async function refresh() {
     ? records.length + " records · " + (local ? "Local node" : "Solana mainnet")
     : "";
 }
-const pages = ["home", "registry", "compute", "storage", "protocol"],
+const pages = ["home", "registry", "compute", "storage", "mining", "protocol"],
   modes = [
     "blocks",
     "self-attention",
@@ -94,6 +95,7 @@ function route() {
   mode = Math.max(0, modes.indexOf(page));
   frame = 0;
   menu(false);
+  if (active === "mining") loadMining();
   if (active === "registry") {
     if (id) {
       selected = id;
@@ -636,14 +638,7 @@ $("job").onsubmit = async (e) => {
     const data = { ...s, price };
     if (price) {
       data.owner = await connect();
-      data.signature = await sign(
-        "Mnemonic Network\nPublish " +
-          id +
-          "\nPrice " +
-          price +
-          " lamports\nRecipient " +
-          data.owner,
-      );
+      data.signature = await sign(terms(id, price, data.owner));
     }
     const d = await api("run", data);
     await refresh();
@@ -675,14 +670,20 @@ async function retrieve(r, target) {
           !confirm(
             "Pay " +
               price(r) +
-              " plus network fees on Solana mainnet to " +
-              r.owner +
+              " plus network fees on Solana mainnet. " +
+              (r.plan === 1
+                ? "70% to " +
+                  r.owner +
+                  ", 15% buybacks, 10% storage and 5% treasury to " +
+                  reserve
+                : "100% to " + r.owner) +
               " for retrieval? Public inputs can also be recomputed independently.",
           )
         )
           return;
         i = await api("invoice", { id: r.id, buyer });
         if (
+          i.plan !== r.plan ||
           i.owner !== r.owner ||
           i.price !== r.price ||
           i.buyer !== buyer ||
@@ -855,3 +856,120 @@ $("example").onclick = async () => {
 };
 route();
 refresh();
+
+const solValue = (n) => (n / 1e9).toFixed(9) + " SOL";
+const receiptLink = (sig, title) =>
+  '<a href="https://explorer.solana.com/tx/' +
+  encodeURIComponent(sig) +
+  '" target="_blank" rel="noopener">' +
+  title +
+  "</a>";
+async function loadMining() {
+  const d = await api("mining");
+  $("allocations").innerHTML =
+    (d.truncated
+      ? "<p>Partial sample of 500 receipts. Burns paused.</p>"
+      : "") +
+    Object.entries({
+      publisher: "Publisher · 70%",
+      buyback: "Buyback · 15%",
+      storage: "Storage · 10%",
+      treasury: "Treasury · 5%",
+    })
+      .map(([k, title]) => row(title, solValue(d.totals[k])))
+      .join("") +
+    row(
+      "Unreconciled allocation",
+      d.truncated ? "Partial" : solValue(d.available),
+    ) +
+    row("Verified burns", d.burns.length) +
+    row(
+      "Shared reserve",
+      '<a href="https://explorer.solana.com/address/' +
+        reserve +
+        '">' +
+        short(reserve) +
+        "</a>",
+    ) +
+    "<p>Totals cover finalized split payments recorded here. Storage rewards await operator distribution. Allocations are not wallet balances.</p>";
+  $("leaders").innerHTML =
+    d.rankings
+      .map(
+        (r, i) =>
+          "<section>" +
+          row("#" + (i + 1) + " · " + short(r.owner), solValue(r.earned)) +
+          row("Unique buyers / verified reuses", r.unique + " / " + r.reuses) +
+          row("Copies available", Math.round(r.availability * 100) + "%") +
+          row("Estimated MFLOPs saved", (r.flops / 1e6).toFixed(2)) +
+          row("Discovery score", r.score) +
+          "</section>",
+      )
+      .join("") ||
+    "<p>Rankings start with the first paid recall under the new split.</p>";
+  $("receipts").innerHTML =
+    d.burns
+      .map((b) =>
+        row(
+          receiptLink(b.swap, solValue(b.spent)),
+          receiptLink(
+            b.burn,
+            Number(b.amount) / 10 ** b.decimals + " MNEMO burned",
+          ),
+        ),
+      )
+      .join("") +
+      d.payments
+        .map((p) =>
+          row(
+            '<a href="#registry/' + p.id + '">' + short(p.id) + "</a>",
+            receiptLink(p.sig, solValue(p.publisher) + " to publisher"),
+          ),
+        )
+        .join("") || "<p>No split receipts recorded.</p>";
+  $("swapLink").href = "https://jup.ag/swap/SOL-" + mint;
+  $("swapLink").hidden = d.truncated || d.available <= 0;
+}
+$("burnAction").onclick = async () => {
+  const swap = $("swapSig").value.trim(),
+    key = "mnemo-burn:" + swap;
+  const burn = $("burnSig").value.trim() || localStorage.getItem(key);
+  const status = $("burnStatus");
+  $("burnAction").disabled = true;
+  try {
+    status.textContent = "Checking finalized mainnet transactions…";
+    if (!swap) throw Error("Enter the reserve swap signature first.");
+    if (burn === "pending")
+      throw Error(
+        "Review your wallet history and paste the signed burn signature before continuing.",
+      );
+    const q = await api("burn", { swap, burn });
+    if (q.verified) {
+      status.textContent = "Burn verified. Dashboard updates within a minute.";
+      await loadMining();
+      return;
+    }
+    if ((await connect()) !== reserve)
+      throw Error("Only the reserve wallet can burn.");
+    if (
+      !confirm(
+        "Burn " +
+          Number(q.amount) / 10 ** q.decimals +
+          " MNEMO received for " +
+          solValue(q.spent) +
+          "? This is permanent.",
+      )
+    )
+      return;
+    const { burnTx } = await import("./sol.js");
+    const tx = burnTx(q);
+    localStorage.setItem(key, "pending");
+    const { signature } = await phantom().signAndSendTransaction(tx);
+    $("burnSig").value = signature;
+    localStorage.setItem(key, signature);
+    status.textContent = "Submitted. Verify again after finalization.";
+  } catch (e) {
+    status.textContent = e.message;
+  } finally {
+    $("burnAction").disabled = false;
+  }
+};

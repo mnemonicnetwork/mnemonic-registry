@@ -114,7 +114,7 @@ export async function measure(result) {
     console.warn("Run telemetry unavailable");
   }
 }
-async function paths(prefix, limit) {
+export async function paths(prefix, limit) {
   const names = [];
   let cursor;
   do {

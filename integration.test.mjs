@@ -34,7 +34,13 @@ test(
       }
       await rm(dir, { recursive: true, force: true });
     });
-    for (const file of ["engine.mjs", "payments.mjs", "server.mjs", "peer.mjs"])
+    for (const file of [
+      "mining.mjs",
+      "engine.mjs",
+      "payments.mjs",
+      "server.mjs",
+      "peer.mjs",
+    ])
       await copyFile(file, join(dir, file));
     for (const sub of ["node_modules", "public"])
       await symlink(join(process.cwd(), sub), join(dir, sub), "dir");

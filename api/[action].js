@@ -1,9 +1,33 @@
+async function mining() {
+  const { names, truncated } = await paths("settled/", 500);
+  const rows = [];
+  for (let i = 0; i < names.length; i += 12)
+    rows.push(
+      ...(await Promise.all(
+        names.slice(i, i + 12).map((id) => json("settled/" + id)),
+      )),
+    );
+  const burns = [];
+  for (;;) {
+    const item = await json("burns/" + burns.length);
+    if (!item) break;
+    burns.push(item);
+  }
+  return balance(
+    { ...report(await registry(), rows.filter(Boolean)), truncated },
+    burns,
+  );
+}
+import { terms } from "../public/economy.js";
+import { report, balance, processBurn } from "../mining.mjs";
 import { randomUUID } from "node:crypto";
 import { validKey } from "../payments.mjs";
 import { hash, idOf, spec, compute } from "../engine.mjs";
 import { signed, matches, rpc } from "../payments.mjs";
 import {
   observe,
+  paths,
+  read,
   measure,
   json,
   write,
@@ -49,17 +73,7 @@ async function run(b) {
     Number.isSafeInteger(price) && price >= 0 && price <= 1e9,
     "Invalid price",
   );
-  if (price)
-    signed(
-      owner,
-      "Mnemonic Network\nPublish " +
-        id +
-        "\nPrice " +
-        price +
-        " lamports\nRecipient " +
-        owner,
-      signature,
-    );
+  if (price) signed(owner, terms(id, price, owner), signature);
   const base = idOf({ ...s, op: "product" }),
     prior = await json("intermediate/" + base);
   const cached = prior ? await download(prior.digest) : null;
@@ -77,6 +91,7 @@ async function run(b) {
       ms,
       created: Date.now(),
       price,
+      ...(price ? { plan: 1 } : {}),
       owner: price ? owner : null,
       signature: price ? signature : null,
       state: cached ? "Intermediate hit" : "Computed",
@@ -99,6 +114,10 @@ export default async function handler(req, res) {
         "public, s-maxage=60, stale-while-revalidate=120",
       );
       return send(report);
+    }
+    if (action === "mining" && req.method === "GET") {
+      res.setHeader("Cache-Control", "public, s-maxage=60");
+      return send(await mining());
     }
     if (action === "health") {
       const head = await mainnet();
@@ -126,7 +145,7 @@ export default async function handler(req, res) {
       b && typeof b === "object" && JSON.stringify(b).length <= 4096,
       "Invalid input",
     );
-    if (["run", "check", "invoice"].includes(action)) {
+    if (["run", "check", "invoice", "burn"].includes(action)) {
       const ip =
           req.headers["x-real-ip"] ||
           req.headers["x-forwarded-for"] ||
@@ -140,6 +159,12 @@ export default async function handler(req, res) {
           .status(429)
           .json({ error: "Too many requests. Try in a minute." });
     }
+    if (action === "burn")
+      return send(
+        await processBurn(b, await mining(), (n, data) =>
+          write("burns/" + n, JSON.stringify(data)),
+        ),
+      );
     if (action === "run") {
       const result = await run(b);
       await measure(result);
@@ -172,6 +197,7 @@ export default async function handler(req, res) {
           id: r.id,
           owner: r.owner,
           price: r.price,
+          plan: r.plan,
           note: "memory:" + ticket + ":" + r.id,
         };
       await write("tickets/" + ticket, JSON.stringify(data));
@@ -216,9 +242,27 @@ export default async function handler(req, res) {
               matches(tx, invoice),
               "Payment pending or mismatched. Retry retrieval without paying again.",
             );
+            const pair = await Promise.all(
+              [false, true].map(async (peer) => {
+                const bytes = await read("blobs/" + r.digest, peer).catch(
+                  () => null,
+                );
+                return !!bytes && hash(bytes) === r.digest;
+              }),
+            );
+            assert(
+              pair.some(Boolean),
+              "Storage unavailable. Retry with the same payment.",
+            );
             await write(
               "settled/" + b.ticket,
-              JSON.stringify({ sig: b.sig }),
+              JSON.stringify({
+                ...invoice,
+                sig: b.sig,
+                slot: tx.slot,
+                verified: true,
+                replicated: pair.every(Boolean),
+              }),
               false,
               true,
             );
