@@ -1,6 +1,6 @@
 # Mnemonic Network
 
-[![Verify](https://github.com/mnemonicnetwork/mnemonic-network/actions/workflows/verify.yml/badge.svg)](https://github.com/mnemonicnetwork/mnemonic-network/actions/workflows/verify.yml)
+[![Verify](https://github.com/mnemonicnetwork/mnemonic-compute/actions/workflows/verify.yml/badge.svg)](https://github.com/mnemonicnetwork/mnemonic-compute/actions/workflows/verify.yml)
 [Live application](https://mnemonic-network.vercel.app/) · [Registry](https://mnemonic-network.vercel.app/#registry) · [Protocol](https://mnemonic-network.vercel.app/#protocol) · [Mainnet health](https://mnemonic-network.vercel.app/api/health)
 
 **Compute once. Reuse the result.** Mnemonic Network is a working registry for deterministic matrix jobs. It identifies a workload before running it, reuses matching outputs or intermediate products, and lets a browser verify the bytes it retrieves.
@@ -22,7 +22,7 @@ The service supports seeded matrix multiplication, ReLU, Gram matrices and matri
 Use Node.js 24 on a little-endian machine. No API keys are required for local free jobs.
 
 ```sh
-git clone https://github.com/mnemonicnetwork/mnemonic-network.git
+git clone https://github.com/mnemonicnetwork/mnemonic-compute.git
 cd mnemonic-network
 npm ci
 npm run build

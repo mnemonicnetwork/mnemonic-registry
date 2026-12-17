@@ -1,6 +1,6 @@
 # Security policy
 
-Report vulnerabilities privately through [GitHub security advisories](https://github.com/mnemonicnetwork/mnemonic-network/security/advisories/new). Include the revision, affected component, impact and a minimal local reproduction. Redact credentials, wallet signatures and invoice access proofs.
+Report vulnerabilities privately through [GitHub security advisories](https://github.com/mnemonicnetwork/mnemonic-compute/security/advisories/new). Include the revision, affected component, impact and a minimal local reproduction. Redact credentials, wallet signatures and invoice access proofs.
 
 Use the current main branch for testing. Do not exercise payment issues with live funds. Never post private keys, storage tokens, sensitive RPC URLs, database files or personal wallet data in issues or pull requests.
 
