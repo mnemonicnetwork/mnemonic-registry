@@ -38,6 +38,7 @@ test(
       await copyFile(file, join(dir, file));
     for (const sub of ["node_modules", "public"])
       await symlink(join(process.cwd(), sub), join(dir, sub), "dir");
+    await copyFile("observe.mjs", join(dir, "observe.mjs"));
     child = spawn(process.execPath, ["server.mjs"], {
       cwd: dir,
       env: { PORT: "18941", PEER_PORT: "18942" },
@@ -58,6 +59,12 @@ test(
     const response = await post("fetch", { id });
     assert.equal(hash(Buffer.from(await response.arrayBuffer())), digest);
     assert.equal(hash(await readFile(primary)), digest);
+    const peerFile = join(dir, "data", "replica", digest);
+    await writeFile(peerFile, "damaged");
+    const report = await (await fetch(base + "observatory")).json();
+    assert.equal(report.counts.exact, 1);
+    assert.equal(report.counts.partial, 1);
+    assert.equal(report.sample.find((r) => r.digest === digest).replica, false);
     const audit = await (await post("check", { id })).json();
     assert(audit.match && audit.copies.every((c) => c.primary && c.peer));
     assert.equal((await post("run", { ...s, n: -1 })).status, 400);
@@ -135,6 +142,11 @@ test(
         }
       });
     }
+    const interrupted = request(url, { method: "PUT", headers });
+    interrupted.on("error", () => {});
+    interrupted.write("partial");
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    interrupted.destroy();
     assert.equal(await stream(false), 413);
     assert.equal(await stream(true), 408);
     assert.equal((await fetch(url, { headers })).status, 404);

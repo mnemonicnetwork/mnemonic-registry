@@ -10,3 +10,4 @@ data/
 public/*.woff2
 public/sol.js*
 public/*.txt
+__pycache__/

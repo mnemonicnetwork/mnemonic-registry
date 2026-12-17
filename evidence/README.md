@@ -20,3 +20,8 @@ Run `node scripts/benchmark.mjs` on Node 24. These are milliseconds, lower is be
 The fresh path generates two matrices, multiplies them, applies ReLU and hashes the result. The intermediate path reads and verifies the saved matrix product before applying ReLU and hashing the result. The exact path reads the final bytes and checks their hash. The script fails if any result differs.
 
 This measures the local kernel and warm filesystem reads. It excludes initial persistence, catalog queries, network transfers, queueing and payment confirmation. It cannot establish production latency or demand. For small jobs, transferring a stored result may take longer than computing it.
+
+## Concurrent execution
+
+Run `npm run --silent benchmark > /tmp/load.json` to reproduce [load.json](load.json).
+Each pool warms up before processing the same 64 seeded Gram products (128 × 128). Workers return output digests, which must agree with the single-worker baseline. Timings include message dispatch and hashing. RSS samples cover the process including all workers after each result. This measures a local CPU workload, excluding storage, client traffic and network latency.
