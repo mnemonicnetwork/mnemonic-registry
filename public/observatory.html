@@ -5,208 +5,177 @@
     content="width=device-width,initial-scale=1"
   />
   <title>Network Observatory · Mnemonic Network</title>
-  <style>
-    @font-face {
-      font-family: News;
-      src: url(n.woff2);
-    }
-    @font-face {
-      font-family: Mono;
-      src: url(m.woff2);
-    }
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      color: #151515;
-      font:
-        19px/1.35 News,
-        Georgia;
-      margin: auto;
-      width: min(92%, 1180px);
-      padding-bottom: 72px;
-    }
-    a,
-    button {
-      color: inherit;
-      text-underline-offset: 4px;
-    }
-    header,
-    .line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    header {
-      padding: 24px 0;
-      border-bottom: 1px solid;
-    }
-    header a {
-      text-decoration: none;
-    }
-    header a:first-child {
-      margin-right: auto;
-      font-size: 23px;
-    }
-    h1,
-    h2,
-    b {
-      font-weight: 400;
-      letter-spacing: -0.04em;
-    }
-    h1 {
-      font-size: clamp(46px, 7vw, 94px);
-      line-height: 1;
-      margin: 60px 0 16px;
-    }
-    h2 {
-      font-size: 34px;
-      margin: 0;
-    }
-    small,
-    code,
-    button,
-    select,
-    label,
-    output {
-      font:
-        12px/1.6 Mono,
-        monospace;
-      overflow-wrap: anywhere;
-    }
-    small,
-    label {
-      color: #555;
-    }
-    button,
-    select {
-      border: 1px solid #bbb;
-      background: white;
-      padding: 9px 13px;
-      max-width: 100%;
-      cursor: pointer;
-    }
-    button:hover {
-      background: black;
-      color: white;
-    }
-    section {
-      margin-top: 40px;
-      border-top: 1px solid;
-      padding: 18px 0;
-    }
-    #stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(165px, 45%), 1fr));
-      margin-top: 36px;
-    }
-    #stats div {
-      border-top: 1px solid;
-      padding: 15px 0;
-    }
-    b {
-      display: block;
-      font-size: clamp(27px, 3.5vw, 48px);
-    }
-    #chart {
-      display: flex;
-      height: 170px;
-      align-items: end;
-      gap: 1%;
-      border-bottom: 1px solid;
-      background: repeating-linear-gradient(0deg, #eee 0 1px, white 1px 42px);
-      margin: 24px 0 8px;
-    }
-    #chart i {
-      flex: 1;
-      background: #161616;
-      min-height: 2px;
-    }
-    #chart i:hover {
-      background: #5269de;
-    }
-    code,
-    output {
-      display: block;
-      margin: 15px 0;
-    }
-    #root {
-      padding: 15px;
-      background: #f5f5f3;
-    }
-    p {
-      max-width: 720px;
-    }
-    select {
-      width: 100%;
-      margin: 10px 0 15px;
-    }
-    #proof[disabled] {
-      opacity: 0.5;
-    }
-    #activity {
-      margin-top: 15px;
-    }
-    #activity div {
-      border-bottom: 1px solid #ddd;
-      padding: 9px 0;
-      font: 12px Mono;
-    }
-  </style>
-  <header>
-    <a href="/">Mnemonic Network</a><a href="/#registry">Registry</a
-    ><a href="/#compute">Compute</a>
-  <a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
-  </header>
-  <h1>Network Observatory</h1>
-  <div class="line">
-    <small id="stamp" role="status"
-      >Reading registry and checking replicas…</small
-    ><button onclick="location.reload()">Refresh</button>
-  </div>
-  <main hidden>
-    <div id="stats"></div>
-    <small id="note"></small>
-    <section>
-      <div class="line">
-        <h2>Publication history</h2>
-        <small>UTC · New results per day</small>
+  <link rel="stylesheet" href="/style.css" />
+  <body data-page="observatory">
+    <header>
+      <a href="/#welcome" class="mark" aria-label="Mnemonic Network home"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 40 40"
+          fill="currentColor"
+        >
+          <rect x="3" y="3" width="4" height="4" opacity="1" />
+          <rect x="8" y="3" width="4" height="4" opacity="1" />
+          <rect x="13" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="3" width="4" height="4" opacity="1" />
+          <rect x="33" y="3" width="4" height="4" opacity="1" />
+          <rect x="3" y="8" width="4" height="4" opacity="1" />
+          <rect x="8" y="8" width="4" height="4" opacity="1" />
+          <rect x="13" y="8" width="4" height="4" opacity="1" />
+          <rect x="18" y="8" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="8" width="4" height="4" opacity="1" />
+          <rect x="28" y="8" width="4" height="4" opacity="1" />
+          <rect x="33" y="8" width="4" height="4" opacity="1" />
+          <rect x="3" y="13" width="4" height="4" opacity="1" />
+          <rect x="8" y="13" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="13" width="4" height="4" opacity="1" />
+          <rect x="18" y="13" width="4" height="4" opacity="1" />
+          <rect x="23" y="13" width="4" height="4" opacity="1" />
+          <rect x="28" y="13" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="13" width="4" height="4" opacity="1" />
+          <rect x="3" y="18" width="4" height="4" opacity="1" />
+          <rect x="8" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="18" width="4" height="4" opacity="1" />
+          <rect x="23" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="18" width="4" height="4" opacity="1" />
+          <rect x="3" y="23" width="4" height="4" opacity="1" />
+          <rect x="8" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="23" width="4" height="4" opacity="1" />
+          <rect x="18" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="23" width="4" height="4" opacity="1" />
+          <rect x="28" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="23" width="4" height="4" opacity="1" />
+          <rect x="3" y="28" width="4" height="4" opacity="1" />
+          <rect x="8" y="28" width="4" height="4" opacity="1" />
+          <rect x="13" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="28" width="4" height="4" opacity="1" />
+          <rect x="33" y="28" width="4" height="4" opacity="1" />
+          <rect x="3" y="33" width="4" height="4" opacity="1" />
+          <rect x="8" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="33" width="4" height="4" opacity="1" /></svg></a
+      ><a href="/#welcome" class="brand">Mnemonic Network</a>
+      <div class="actions">
+        <button
+          id="toggle"
+          aria-label="Menu"
+          aria-controls="menu"
+          aria-expanded="false"
+        >
+          [M]
+        </button>
       </div>
-      <div id="chart"></div>
-      <div class="line">
-        <small id="first"></small><small id="last"></small>
+    </header>
+    <nav hidden id="menu">
+      <div>
+        <a href="/#welcome" class="menuLogo">◈</a
+        ><a href="/#welcome">Introduction</a><a href="/#home">Visual explorer</a
+        ><a href="/#registry">Registry</a><a href="/#compute">Compute</a
+        ><a href="/observatory.html">Observatory</a
+        ><a href="/#storage">Storage</a><a href="/#protocol">Protocol</a
+        ><a
+          href="https://github.com/mnemonicnetwork/mnemonic-registry"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+        <a
+          href="https://x.com/mnemonicnet"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Mnemonic Network on X"
+          >X</a
+        >
       </div>
-      <div id="activity"></div>
-    </section>
-    <section>
-      <h2>Storage integrity</h2>
-      <p id="health"></p>
-      <small id="storage"></small>
-    </section>
-    <section>
-      <h2>Manifest proofs</h2>
-      <p>
-        Check a computation against this snapshot’s SHA-256 Merkle root. The
-        proof establishes inclusion. To check the math, recompute the result in
-        the registry.
-      </p>
-      <code id="root"></code><label for="pick">Choose a computation</label
-      ><select id="pick"></select>
-      <div class="line">
-        <button id="proof">Verify in browser</button
-        ><a id="entry">Inspect result</a
-        ><a id="save" download="mnemonic-proof.json">Download proof</a>
+    </nav>
+    <div id="shade" hidden></div>
+    <div class="report">
+      <div class="lede">
+        <h1>Network Observatory</h1>
+        <p>
+          Track computation reuse, check stored results and verify registry
+          proofs.
+        </p>
       </div>
-      <output id="result"></output>
-    </section>
-    <section>
-      <h2>Solana settlements</h2>
-      <p id="paid"></p>
-      <div id="links"></div>
-    </section>
-  </main>
-  <script type="module" src="/observatory.js"></script>
+      <div class="line">
+        <small id="stamp" role="status"
+          >Reading registry and checking replicas…</small
+        ><button onclick="location.reload()">Refresh</button>
+      </div>
+      <div id="snapshot" hidden>
+        <div id="stats"></div>
+        <small id="note"></small>
+        <div class="observations">
+          <section>
+            <div class="line">
+              <h2>Publication history</h2>
+              <small>UTC · New results per day</small>
+            </div>
+            <div id="chart"></div>
+            <div class="line">
+              <small id="first"></small><small id="last"></small>
+            </div>
+            <div id="activity"></div>
+          </section>
+          <section>
+            <h2>Storage integrity</h2>
+            <div id="health"></div>
+            <small id="storage"></small>
+          </section>
+        </div>
+        <section>
+          <h2>Manifest proofs</h2>
+          <p>
+            Verify that a computation belongs to this snapshot. To check the
+            math, recompute it in the registry.
+          </p>
+          <small>SHA-256 Merkle root</small><code id="root"></code
+          ><label for="pick">Choose a computation</label
+          ><select id="pick"></select>
+          <div class="line">
+            <button id="proof">Verify in browser</button
+            ><a id="entry">Inspect result</a
+            ><a id="save" download="mnemonic-proof.json">Download proof</a>
+          </div>
+          <output id="result"></output>
+        </section>
+        <section>
+          <h2>Solana settlements</h2>
+          <p id="paid"></p>
+          <div id="links"></div>
+        </section>
+      </div>
+    </div>
+    <footer>
+      <div id="views">
+        <a href="/#registry">Registry</a><a href="/#compute">Compute</a
+        ><a href="/#protocol">Protocol</a>
+      </div>
+      <div class="resources">
+        <a href="/observatory.html" aria-current="page">Network Observatory</a
+        ><a
+          href="https://github.com/mnemonicnetwork/mnemonic-registry"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub</a
+        ><a
+          href="https://x.com/mnemonicnet"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Mnemonic Network on X"
+          >X</a
+        >
+      </div>
+    </footer>
+    <script type="module" src="/observatory.js"></script>
+  </body>
 </html>

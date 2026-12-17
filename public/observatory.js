@@ -49,9 +49,9 @@ async function load() {
         : "Recorded runs since telemetry began") +
     " · " +
     c.exact +
-    " exact hits / " +
+    (c.exact === 1 ? " exact hit / " : " exact hits / ") +
     c.partial +
-    " intermediate hits. Avoided time sums original compute durations for exact hits only.";
+    (c.partial === 1 ? " intermediate hit. " : " intermediate hits. ") + "Estimated time saved uses the original compute time for exact hits only.";
   for (let i = 13; i >= 0; i--) {
     const d = day(at - i * 86400000),
       rows = records.filter((r) => day(r.created) === d);
@@ -82,17 +82,25 @@ async function load() {
       [r.digest, r.size],
     ]),
   );
-  $("health").textContent = ["primary", "replica"]
-    .map(
-      (k) =>
-        sample.filter((r) => r[k]).length +
+  for (const key of ["primary", "replica"]) {
+    const row = document.createElement("div");
+    const title = document.createElement("span");
+    title.textContent = key === "primary" ? "Primary" : "Replica";
+    row.append(title);
+    for (const item of sample) {
+      const block = document.createElement("i");
+      block.className = item[key] ? "matched" : "miss";
+      block.title = item.digest;
+      row.append(block);
+    }
+    row.append(
+      sample.filter((item) => item[key]).length +
         " / " +
         sample.length +
-        " " +
-        k +
-        " hashes matched",
-    )
-    .join("　·　");
+        " matched",
+    );
+    $("health").append(row);
+  }
   $("storage").textContent =
     "Sample of latest outputs, up to four. Registry references " +
     bytes.size +
@@ -147,7 +155,7 @@ async function load() {
     link.textContent = r.sig.slice(0, 16) + "… · " + r.lamports + " lamports";
     $("links").append(link, document.createElement("br"));
   }
-  document.querySelector("main").hidden = false;
+  $("snapshot").hidden = false;
 }
 load().catch(
   (e) =>
@@ -156,3 +164,24 @@ load().catch(
         ? "Manifest root mismatch. Snapshot withheld."
         : "Snapshot unavailable. Please refresh shortly."),
 );
+
+function menu(open) {
+  $("menu").hidden = $("shade").hidden = !open;
+  document.body.classList.toggle("open", open);
+  $("toggle").setAttribute("aria-expanded", String(open));
+  $("toggle").textContent = open ? "[×]" : "[M]";
+  if (open) window.scrollTo(0, 0);
+}
+$("toggle").onclick = () => menu($("menu").hidden);
+$("shade").onclick = $("menu").onclick = () => menu(false);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") menu(false);
+  if (
+    e.key.toLowerCase() === "m" &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    e.target.tagName !== "SELECT"
+  )
+    menu($("menu").hidden);
+});
