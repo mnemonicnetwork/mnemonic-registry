@@ -1,0 +1,106 @@
+# Mnemonic Network
+
+[![Verify](https://github.com/mnemonicnetwork/mnemonic-network/actions/workflows/verify.yml/badge.svg)](https://github.com/mnemonicnetwork/mnemonic-network/actions/workflows/verify.yml)
+[Live application](https://mnemonic-network.vercel.app/) · [Registry](https://mnemonic-network.vercel.app/#registry) · [Protocol](https://mnemonic-network.vercel.app/#protocol) · [Mainnet health](https://mnemonic-network.vercel.app/api/health)
+
+**Compute once. Reuse the result.** Mnemonic Network is a working registry for deterministic matrix jobs. It identifies a workload before running it, reuses matching outputs or intermediate products, and lets a browser verify the bytes it retrieves.
+
+Try **Try a free lookup** on the homepage. It fetches a saved 256 × 256 matrix product and checks its SHA-256 digest in your browser. No wallet is required.
+
+## What is running
+
+The service supports seeded matrix multiplication, ReLU, Gram matrices and matrix squaring. Publishers can list a new computation for free or sign a price in SOL. Paid retrieval uses a direct Solana mainnet transfer and a unique invoice memo. Storage and execution are off-chain and operator-managed. There is no custom on-chain program.
+
+## Run locally
+
+Use Node.js 24 on a little-endian machine. No API keys are required for local free jobs.
+
+```sh
+git clone https://github.com/mnemonicnetwork/mnemonic-network.git
+cd mnemonic-network
+npm ci
+npm run build
+npm test
+npm start
+```
+
+Open [localhost](http://127.0.0.1:8941/). The server starts a second loopback process on port 8942 and seeds the local SQLite registry. The generated files and database stay outside Git.
+
+## Reproduce a cache hit
+
+Submit these jobs in order on a fresh local installation. The second job reuses the product from the first. The third returns the saved ReLU output.
+
+```sh
+for op in product relu relu; do
+  curl -fsS http://127.0.0.1:8941/api/run \
+    -H 'Content-Type: application/json' \
+    -d "{\"op\":\"$op\",\"n\":128,\"seed\":7301}"
+  echo
+done
+```
+
+| Command | What it checks |
+| --- | --- |
+| `npm test` | Cache behavior, corrupted block recovery, malformed jobs, publisher signatures, invoice validation and unsigned wallet instructions |
+| `npm run verify` | Recompute the reference product locally and check the expected input and output digests |
+| `npm run verify -- --live` | Also fetch the public result and check the mainnet genesis hash. No signing or spending |
+
+### Reference vector
+
+```json
+{"version":1,"op":"product","n":256,"seed":42}
+```
+
+| Field | Expected value |
+| --- | --- |
+| Fingerprint | `6187faab83516b558f2722e75d3cf93d55a8bace2d5addacfc8480f9f52d54cb` |
+| Output SHA-256 | `71e6fddc06128ec2350b98c315e5fa7a8df2504dfd68a9fb117510c30b3cbe5c` |
+| Encoding | 262,144 bytes of little-endian float32, row-major |
+
+[Inspect the live record](https://mnemonic-network.vercel.app/#registry/6187faab83516b558f2722e75d3cf93d55a8bace2d5addacfc8480f9f52d54cb)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Job specification] --> B{Fingerprint lookup}
+  B -->|Hit| C[Stored output]
+  B -->|Miss| D{Available product?}
+  D -->|No| E[Multiply A and B]
+  D -->|Yes| F[Apply operator]
+  E --> F
+  F --> C
+  C --> G{Access}
+  G -->|Free| H[Browser hash check]
+  G -->|Paid| I[Finalized transfer and signed access]
+  I --> H
+```
+
+- [Engine](engine.mjs) normalizes operator, dimension and seed into ordered JSON. SHA-256 identifies the requested job separately from its output. Inputs use a 32-bit linear congruential generator. Each dot product accumulates in float64 and rounds to float32.
+- [Local service](server.mjs) stores manifests in SQLite and data in hash-addressed files. The [peer](peer.mjs) provides a second copy. Two local processes share one machine and failure domain.
+- [Cloud API](api/%5Baction%5D.js) and [storage](cloud.mjs) use two private Vercel Blob stores. Both keep tensor blocks. The primary holds the catalog and settlement records.
+- [Wallet](wallet.js) prepares the transaction. [Payment checks](payments.mjs) validate signatures, buyer, recipient, amount and memo. Access is checked against a finalized transaction.
+- [Web app](public/app.js) renders the registry and interactive views, and verifies retrieved files with Web Crypto.
+
+## Deployment
+
+Use the included Vercel configuration. Set production secrets in the hosting dashboard. Never commit their values.
+
+| Variable | Use |
+| --- | --- |
+| BLOB_READ_WRITE_TOKEN | Primary private store |
+| REPLICA_READ_WRITE_TOKEN | Second private store in a separate region |
+| SOLANA_RPC | Optional Solana mainnet RPC override |
+| PEER_URL and PEER_KEY | Optional local deployment with an authenticated replica over a trusted tunnel |
+
+New cloud stores start empty. Publish a free job in Compute before trying the homepage lookup. A production health check uses GET /api/health. The local server exposes the registry, run, check, invoice and fetch endpoints.
+
+## Limits and trust
+
+Workloads are public and reproducible. Payment buys a stored result, not exclusive access to the mathematics. A digest detects changed bytes relative to a manifest. It cannot prove that an untrusted publisher computed the correct answer. Independently recompute when correctness matters.
+
+The operator controls the catalog and payment records. No escrow or automatic refunds are provided. Keep your invoice and transaction signature. Avoid paying twice if a confirmation is delayed. The automated suite does not transfer funds or certify a live paid retrieval.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for changes and [SECURITY.md](SECURITY.md) for private reporting. Original code is under the [ISC license](LICENSE). The build copies Newsreader and IBM Plex Mono together with their SIL Open Font Licenses from Fontsource. Third-party dependencies retain their own licenses.
