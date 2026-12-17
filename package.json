@@ -1,0 +1,36 @@
+{
+  "name": "mnemonic-network",
+  "version": "1.0.0",
+  "description": "A content-addressed registry for deterministic matrix computations with SOL payments for retrieval.",
+  "scripts": {
+    "test": "node --test test.mjs integration.test.mjs",
+    "start": "node server.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "keywords": [],
+  "author": "Mnemonic Network",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@noble/curves": "^1.9.7",
+    "@solana/web3.js": "^1.98.4",
+    "@vercel/blob": "^2.9.0",
+    "bs58": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "buffer": "^6.0.3"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "4.6.7"
+    },
+    "@solana/web3.js": {
+      "jayson": "5.1.0"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

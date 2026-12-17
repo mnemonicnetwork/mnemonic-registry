@@ -1,0 +1,12 @@
+.env*
+.vercel/
+node_modules/
+data/
+*.db*
+*.pem
+*.key
+*.log
+.DS_Store
+public/*.woff2
+public/sol.js*
+public/*.txt
