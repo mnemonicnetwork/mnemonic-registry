@@ -18,3 +18,16 @@ jobs:
       - run: npm test
       - run: npm run verify
       - run: npm audit --audit-level=high
+      - name: Cross-check the reference vector in Python
+        run: python3 scripts/reference.py
+  live:
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Compare production tensor bytes against the Python reference
+        run: python3 scripts/reference.py --live
