@@ -45,6 +45,8 @@ test(
       stdio: ["ignore", "pipe", "inherit"],
     });
     await once(child.stdout, "data", { signal: AbortSignal.timeout(10000) });
+    assert.equal((await fetch(new URL("/server.mjs", base))).status, 404);
+    assert.equal((await fetch(new URL("/observatory.html", base))).status, 200);
     const s = { op: "product", seed: 345, n: 64 };
     const first = await (await post("run", s)).json();
     assert.equal(first.state, "Computed");

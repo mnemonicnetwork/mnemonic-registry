@@ -5,6 +5,24 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { compute, hash, idOf, spec } from "./engine.mjs";
 import { matches, rpc, signed } from "./payments.mjs";
+const assets = new Map(
+  [
+    "index.html",
+    "observatory.html",
+    "app.js",
+    "sol.js",
+    "tree.js",
+    "observatory.js",
+    "style.css",
+    "m.woff2",
+    "n.woff2",
+    "m-license.txt",
+    "n-license.txt",
+    "sol.js.LEGAL.txt",
+    "memory.svg",
+  ].map((name) => ["/" + name, name]),
+);
+assets.set("/", "index.html");
 const local = !process.env.PEER_URL,
   peerURL =
     process.env.PEER_URL || `http://127.0.0.1:${process.env.PEER_PORT || 8942}`,
@@ -168,12 +186,8 @@ http
     try {
       const path = req.url.split("?")[0];
       if (!path.startsWith("/api/")) {
-        const file = path === "/" ? "index.html" : path.slice(1);
-        if (
-          !/^[\w-]+\.(css|js|html|woff2|txt)$/.test(file) ||
-          !fs.existsSync("public/" + file)
-        )
-          return send({}, 404);
+        const file = assets.get(path);
+        if (!file || !fs.existsSync("public/" + file)) return send({}, 404);
         res.setHeader(
           "Content-Type",
           {
@@ -182,7 +196,8 @@ http
             html: "text/html",
             woff2: "font/woff2",
             txt: "text/plain",
-          }[file.split(".")[1]],
+            svg: "image/svg+xml",
+          }[file.split(".").at(-1)],
         );
         return res.end(fs.readFileSync("public/" + file));
       }

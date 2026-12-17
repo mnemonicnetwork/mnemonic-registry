@@ -1,5 +1,6 @@
 import { hash } from "./engine.mjs";
-import { timingSafeEqual } from "node:crypto";
+import { basename, join } from "node:path";
+import { timingSafeEqual, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 
@@ -27,10 +28,19 @@ const server = http.createServer(
     if (!["PUT", "GET"].includes(req.method)) return fail(405);
     const id = req.url.slice(1);
     if (!/^[a-f0-9]{64}$/.test(id)) return fail(404);
-    const path = dir + "/" + id;
+    const path = join(dir, basename(Buffer.from(id, "hex").toString("hex")));
     if (req.method === "GET") {
       try {
-        const data = fs.readFileSync(path);
+        const fd = fs.openSync(
+          path,
+          fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW,
+        );
+        let data;
+        try {
+          data = fs.readFileSync(fd);
+        } finally {
+          fs.closeSync(fd);
+        }
         if (hash(data) !== id) return fail(409);
         return res.end(data);
       } catch {
@@ -55,7 +65,13 @@ const server = http.createServer(
       if (res.writableEnded || !req.complete) return;
       const body = data.subarray(0, length);
       if (hash(body) !== id) return fail(422);
-      fs.writeFileSync(path, body);
+      const temp = join(dir, randomUUID() + ".part");
+      try {
+        fs.writeFileSync(temp, body, { flag: "wx", mode: 0o600 });
+        fs.renameSync(temp, join(dir, hash(body)));
+      } finally {
+        fs.rmSync(temp, { force: true });
+      }
       res.end("ok");
     } catch {
       fail(500);
