@@ -1,0 +1,37 @@
+{
+  "root": "6b501fd0c152af380512f198457330781d24c7c4c265d74c0a1bda62be18ce4f",
+  "entry": [
+    "23d5bbc7b623bfa66fb6a7bbc1f6ec2c289c910e051c2e83050f50cfccd4d904",
+    1,
+    "relu",
+    256,
+    209390,
+    "b911674882b7850848ec2e8d9086a4e7d10b9debe034c06c0f1c1713069c24d2",
+    "7f626fcdf8c85420dab6178e7b66481d07044e7cb802cad8b65022591d742b26",
+    262144,
+    0,
+    null
+  ],
+  "path": [
+    [
+      0,
+      "8bdd480b75b5efccba31526bb4ecaa7b11acb04be06ab66fe686a1059d19d9d4"
+    ],
+    [
+      0,
+      "94121f312f769307a7dfcef83200928159a2507cfa5b24c80d5300e5a6d0e4aa"
+    ],
+    [
+      0,
+      "3bd0b2f0d7af4da02bf296fd66bdd141675a169eb713c37145d33383f8f1cc94"
+    ],
+    [
+      0,
+      "e7e56ebe5faa2b56cacb27be3502d746bc269980caad27a73c96055fb3f369af"
+    ],
+    [
+      0,
+      "4b91ba7e777b87ebbc1a5b75aa405111ce3936a1d7219ab0baac399740444db4"
+    ]
+  ]
+}

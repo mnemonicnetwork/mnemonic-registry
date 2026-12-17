@@ -25,6 +25,7 @@ if (local) {
   });
 } else if (!process.env.PEER_KEY) throw Error("Missing peer credential");
 fs.mkdirSync("data/blocks", { recursive: true });
+const events = [];
 const db = new DatabaseSync("data/registry.db");
 db.exec(
   "CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, record TEXT); CREATE TABLE IF NOT EXISTS blocks(id TEXT PRIMARY KEY,digest TEXT);CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, data TEXT, sig TEXT UNIQUE)",
@@ -185,6 +186,19 @@ http
         );
         return res.end(fs.readFileSync("public/" + file));
       }
+      if (path === "/api/observatory") {
+        const { snapshot } = await import("./observe.mjs");
+        const paid = db
+          .prepare("SELECT sig,data FROM tickets WHERE sig IS NOT NULL")
+          .all()
+          .map((r) => ({ sig: r.sig, lamports: JSON.parse(r.data).price }));
+        return send({
+          ...(await snapshot(all(), events, paid, (d, p) =>
+            p ? replica(d) : primary(d),
+          )),
+          development: true,
+        });
+      }
       if (path === "/api/registry") return send({ records: all(), local });
       if (
         req.method !== "POST" ||
@@ -201,7 +215,19 @@ http
         if (str.length > 4096) throw Error("Payload too large");
       }
       const b = JSON.parse(str);
-      if (path === "/api/run") return send(await execute(b));
+      if (path === "/api/run") {
+        const result = await execute(b);
+        events.push([
+          result.state === "Exact hit"
+            ? "exact"
+            : result.state === "Intermediate hit"
+              ? "partial"
+              : "fresh",
+          result.record.ms,
+        ]);
+        if (events.length > 5000) events.shift();
+        return send(result);
+      }
       const r = get(b.id);
       if (!r) throw Error("Unknown fingerprint");
       if (path === "/api/check") {

@@ -2,7 +2,16 @@ import { randomUUID } from "node:crypto";
 import { validKey } from "../payments.mjs";
 import { hash, idOf, spec, compute } from "../engine.mjs";
 import { signed, matches, rpc } from "../payments.mjs";
-import { json, write, registry, download, persist, copies } from "../cloud.mjs";
+import {
+  observe,
+  measure,
+  json,
+  write,
+  registry,
+  download,
+  persist,
+  copies,
+} from "../cloud.mjs";
 const genesis = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 const assert = (ok, message) => {
   if (!ok) throw new InputError(message);
@@ -83,6 +92,14 @@ export default async function handler(req, res) {
   const send = (d) => res.status(200).json(d);
   try {
     const action = req.url.split("?")[0].split("/").pop();
+    if (action === "observatory" && req.method === "GET") {
+      const report = await observe();
+      res.setHeader(
+        "Cache-Control",
+        "public, s-maxage=60, stale-while-revalidate=120",
+      );
+      return send(report);
+    }
     if (action === "health") {
       const head = await mainnet();
       return send({
@@ -123,7 +140,11 @@ export default async function handler(req, res) {
           .status(429)
           .json({ error: "Too many requests. Try in a minute." });
     }
-    if (action === "run") return send(await run(b));
+    if (action === "run") {
+      const result = await run(b);
+      await measure(result);
+      return send(result);
+    }
     assert(
       typeof b.id === "string" && /^[a-f0-9]{64}$/.test(b.id),
       "Invalid fingerprint",

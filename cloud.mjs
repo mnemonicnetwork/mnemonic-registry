@@ -100,3 +100,64 @@ export async function persist(r, base, out) {
   }
   return r;
 }
+
+import { snapshot, event } from "./observe.mjs";
+import { randomUUID } from "node:crypto";
+export async function measure(result) {
+  const [type, ms] = event(result);
+  try {
+    await write(
+      "runs/" + Date.now() + "_" + type + "_" + ms + "_" + randomUUID(),
+      "1",
+    );
+  } catch {
+    console.warn("Run telemetry unavailable");
+  }
+}
+async function paths(prefix, limit) {
+  const names = [];
+  let cursor;
+  do {
+    const page = await list({
+      prefix,
+      cursor,
+      limit: Math.min(500, limit - names.length),
+      token: auth().token,
+    });
+    names.push(...page.blobs.map((b) => b.pathname.slice(prefix.length)));
+    cursor = page.cursor;
+  } while (cursor && names.length < limit);
+  return { names, truncated: !!cursor };
+}
+export async function observe() {
+  const [records, runs, paid] = await Promise.all([
+    registry(),
+    paths("runs/", 5000),
+    paths("settled/", 100),
+  ]);
+  const events = runs.names.map((name) => {
+    const [, type, ms] = name.split("_");
+    return [type, Number(ms)];
+  });
+  const settlements = [];
+  for (let i = 0; i < paid.names.length; i += 8) {
+    const batch = await Promise.all(
+      paid.names.slice(i, i + 8).map(async (id) => {
+        const [receipt, ticket] = await Promise.all([
+          json("settled/" + id),
+          json("tickets/" + id),
+        ]);
+        if (!receipt || !ticket) throw Error("Incomplete settlement");
+        return { sig: receipt.sig, lamports: ticket.price };
+      }),
+    );
+    settlements.push(...batch);
+  }
+  return {
+    ...(await snapshot(records, events, settlements, (d, p) =>
+      read("blobs/" + d, p),
+    )),
+    limited: runs.truncated,
+    paidLimited: paid.truncated,
+  };
+}
