@@ -1,0 +1,224 @@
+import { randomUUID } from "node:crypto";
+import { validKey } from "../payments.mjs";
+import { hash, idOf, spec, compute } from "../engine.mjs";
+import { signed, matches, rpc } from "../payments.mjs";
+import { json, write, registry, download, persist, copies } from "../cloud.mjs";
+const genesis = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+const assert = (ok, message) => {
+  if (!ok) throw new InputError(message);
+};
+class InputError extends Error {}
+async function mainnet() {
+  const [chain, head] = await Promise.all([
+    rpc("getGenesisHash"),
+    rpc("getLatestBlockhash", [{ commitment: "confirmed" }]),
+  ]);
+  assert(chain === genesis, "Mainnet verification failed");
+  return head;
+}
+const rates = new Map();
+async function run(b) {
+  let s;
+  try {
+    s = spec(b);
+  } catch {
+    throw new InputError("Invalid workload");
+  }
+  const id = idOf(s),
+    start = performance.now(),
+    old = await json("entries/" + id);
+  if (old) {
+    await download(old.digest);
+    return {
+      record: old,
+      state: "Exact hit",
+      elapsed: performance.now() - start,
+    };
+  }
+  const { price = 0, owner = "", signature = "" } = b;
+  assert(
+    Number.isSafeInteger(price) && price >= 0 && price <= 1e9,
+    "Invalid price",
+  );
+  if (price)
+    signed(
+      owner,
+      "Mnemonic Network\nPublish " +
+        id +
+        "\nPrice " +
+        price +
+        " lamports\nRecipient " +
+        owner,
+      signature,
+    );
+  const base = idOf({ ...s, op: "product" }),
+    prior = await json("intermediate/" + base);
+  const cached = prior ? await download(prior.digest) : null;
+  const t = performance.now(),
+    { base: bytes, out } = compute(s, cached);
+  const ms = performance.now() - t;
+  const record = await persist(
+    {
+      id,
+      s,
+      base,
+      mid: hash(bytes),
+      digest: hash(out),
+      size: out.length,
+      ms,
+      created: Date.now(),
+      price,
+      owner: price ? owner : null,
+      signature: price ? signature : null,
+      state: cached ? "Intermediate hit" : "Computed",
+    },
+    bytes,
+    out,
+  );
+  return { record, state: record.state, elapsed: performance.now() - start };
+}
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  const send = (d) => res.status(200).json(d);
+  try {
+    const action = req.url.split("?")[0].split("/").pop();
+    if (action === "health") {
+      const head = await mainnet();
+      return send({
+        network: "solana-mainnet-beta",
+        genesis,
+        slot: head.context.slot,
+        records: (await registry()).length,
+      });
+    }
+    if (action === "registry")
+      return send({ records: await registry(), local: false });
+    assert(
+      req.method === "POST" &&
+        req.headers["content-type"] === "application/json",
+      "JSON POST required",
+    );
+    assert(
+      !req.headers.origin ||
+        req.headers.origin === "https://" + req.headers.host,
+      "Invalid origin",
+    );
+    const b = req.body;
+    assert(
+      b && typeof b === "object" && JSON.stringify(b).length <= 4096,
+      "Invalid input",
+    );
+    if (["run", "check", "invoice"].includes(action)) {
+      const ip =
+          req.headers["x-real-ip"] ||
+          req.headers["x-forwarded-for"] ||
+          "unknown",
+        now = Date.now();
+      for (const [k, v] of rates) if (now > v.until) rates.delete(k);
+      const bucket = rates.get(ip) || { until: now + 60000, n: 0 };
+      rates.set(ip, bucket);
+      if (++bucket.n > 25)
+        return res
+          .status(429)
+          .json({ error: "Too many requests. Try in a minute." });
+    }
+    if (action === "run") return send(await run(b));
+    assert(
+      typeof b.id === "string" && /^[a-f0-9]{64}$/.test(b.id),
+      "Invalid fingerprint",
+    );
+    const r = await json("entries/" + b.id);
+    assert(r, "Unknown fingerprint");
+    if (action === "check") {
+      const { base, out } = compute(r.s);
+      const checks = await Promise.all([
+        copies(r.digest, out),
+        ...(r.digest === r.mid ? [] : [copies(r.mid, base)]),
+      ]);
+      return send({
+        copies: checks,
+        match: hash(out) === r.digest && hash(base) === r.mid,
+      });
+    }
+    if (action === "invoice") {
+      assert(r.price && r.owner !== b.buyer, "No purchase required");
+      assert(typeof b.buyer === "string" && validKey(b.buyer), "Invalid buyer");
+      const [head] = await Promise.all([mainnet(), download(r.digest)]);
+      const ticket = randomUUID(),
+        data = {
+          buyer: b.buyer,
+          id: r.id,
+          owner: r.owner,
+          price: r.price,
+          note: "memory:" + ticket + ":" + r.id,
+        };
+      await write("tickets/" + ticket, JSON.stringify(data));
+      return send({ ...data, ticket, ...head.value });
+    }
+    if (action === "fetch") {
+      if (r.price) {
+        if (b.ownerProof) {
+          signed(r.owner, "Mnemonic Network\nRetrieve " + r.id, b.ownerProof);
+        } else {
+          assert(
+            typeof b.ticket === "string" && /^[0-9a-f-]{36}$/.test(b.ticket),
+            "Purchase required",
+          );
+          const invoice = await json("tickets/" + b.ticket);
+          assert(
+            invoice?.id === r.id &&
+              invoice.price === r.price &&
+              invoice.owner === r.owner,
+            "Invalid invoice",
+          );
+          signed(
+            invoice.buyer,
+            "Mnemonic Network\nAccess " + invoice.note,
+            b.proof,
+          );
+          if (!(await json("settled/" + b.ticket))) {
+            assert(
+              typeof b.sig === "string" &&
+                /^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(b.sig),
+              "Invalid transaction signature",
+            );
+            const tx = await rpc("getTransaction", [
+              b.sig,
+              {
+                commitment: "finalized",
+                encoding: "jsonParsed",
+                maxSupportedTransactionVersion: 0,
+              },
+            ]);
+            assert(
+              matches(tx, invoice),
+              "Payment pending or mismatched. Retry retrieval without paying again.",
+            );
+            await write(
+              "settled/" + b.ticket,
+              JSON.stringify({ sig: b.sig }),
+              false,
+              true,
+            );
+          }
+        }
+      }
+      const bytes = await download(r.digest);
+      res.setHeader("Content-Type", "application/octet-stream");
+      return res.status(200).send(bytes);
+    }
+    res.status(404).json({ error: "Unknown action" });
+  } catch (e) {
+    if (e instanceof InputError)
+      return res.status(400).json({ error: e.message });
+    console.error(
+      "Mnemonic API",
+      e.name,
+      e.message?.slice(0, 90).replace(/https?:\S+/g, "[endpoint]"),
+    );
+    return res
+      .status(503)
+      .json({ error: "Request failed. Check the signature or retry shortly." });
+  }
+}

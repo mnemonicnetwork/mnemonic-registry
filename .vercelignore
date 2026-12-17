@@ -1,0 +1,12 @@
+.env*
+data
+*.cjs
+*.png
+*.zip
+node_modules
+concepts
+migrate.mjs
+peer.mjs
+server.mjs
+test.mjs
+verifyprod.mjs
