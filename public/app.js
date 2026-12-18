@@ -1,4 +1,10 @@
 import { terms, reserve, mint } from "./economy.js";
+import { renderLineage } from "./lineage.js";
+function showLineage() {
+  renderLineage(records, location.hash.split("/")[1]);
+  const button = $("lRefresh");
+  if (button) button.onclick = refresh;
+}
 const $ = (id) => document.getElementById(id),
   names = {
     product: "Matrix product",
@@ -48,6 +54,7 @@ async function api(path, body) {
 async function refresh() {
   const d = await api("registry");
   records = d.records;
+  if (!$("lineage").hidden) showLineage();
   local = d.local;
   $("summary").textContent =
     records.length +
@@ -63,7 +70,15 @@ async function refresh() {
     ? records.length + " records · " + (local ? "Local node" : "Solana mainnet")
     : "";
 }
-const pages = ["home", "registry", "compute", "storage", "mining", "protocol"],
+const pages = [
+    "home",
+    "registry",
+    "compute",
+    "storage",
+    "lineage",
+    "mining",
+    "protocol",
+  ],
   modes = [
     "blocks",
     "self-attention",
@@ -95,6 +110,7 @@ function route() {
   mode = Math.max(0, modes.indexOf(page));
   frame = 0;
   menu(false);
+  if (active === "lineage" && records.length) showLineage();
   if (active === "mining") loadMining();
   if (active === "registry") {
     if (id) {
@@ -131,7 +147,7 @@ function route() {
           .join("");
   if (active === "welcome")
     $("views").innerHTML =
-      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#protocol">Protocol</a>';
+      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a>';
   $("summary").textContent =
     active === "home"
       ? ""
@@ -535,7 +551,9 @@ function inspect(r) {
     row("Publisher", r.owner || "Open access") +
     '<button class="primary" id="get">Retrieve · ' +
     price(r) +
-    '</button><button id="audit">Verify & recompute</button><button id="receipt">Manifest</button><div id="check"></div>';
+    '</button><button id="audit">Verify & recompute</button><button id="receipt">Manifest</button><a class="lLink" href="#lineage/' +
+    r.id +
+    '">Lineage</a><div id="check"></div>';
   $("receipt").onclick = () =>
     download(JSON.stringify(r, null, 2), r.id + ".json");
   $("audit").onclick = () => audit(r, $("check"));

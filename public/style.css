@@ -782,3 +782,121 @@ body:is([data-page="welcome"], [data-page="observatory"]) .resources {
     font-size: 11px;
   }
 }
+
+/* Memory Lineage */
+.lStats,
+.lGrid {
+  display: grid;
+  gap: 4vw;
+  margin: 32px 0 44px;
+  grid-template-columns: 1.8fr 1fr;
+}
+.lStats {
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 2vw;
+}
+.lStats > div {
+  border-top: 1px solid;
+  padding-top: 10px;
+}
+.lStats > div > div {
+  font-size: clamp(26px, 3.5vw, 51px);
+  letter-spacing: -0.04em;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.lGrid section {
+  min-width: 0;
+}
+#lGraph {
+  background: radial-gradient(#dedede 0.75px, transparent 0.9px) 0 0/14px 14px;
+  margin-bottom: 14px;
+}
+#lGraph svg {
+  display: block;
+  width: 100%;
+  text-anchor: middle;
+}
+#lGraph [role="button"] {
+  cursor: pointer;
+  fill: white;
+}
+#lGraph text {
+  fill: #101010;
+  font: 24px News;
+}
+#lGraph text + text {
+  font: 13px Mono;
+}
+#lGraph [aria-pressed="true"],
+#lRanks [aria-current] {
+  background: #e4ffea;
+  fill: #95f8ab;
+}
+#lGraph [role="button"]:hover rect,
+#lGraph [role="button"]:focus rect {
+  stroke-width: 3;
+}
+#lInspect small {
+  display: block;
+  margin-top: 22px;
+}
+#lInspect code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  display: block;
+  margin: 10px 0 20px;
+}
+#lRanks {
+  max-height: 340px;
+  overflow: auto;
+}
+#lRanks a {
+  padding: 10px;
+}
+.lLink {
+  font: 12px Mono;
+  text-decoration: underline;
+  margin-left: 10px;
+}
+@media (max-width: 850px) {
+  .lGrid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .lStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lStats > div:last-child {
+    grid-column: 1/-1;
+  }
+  #lGraph text {
+    font-size: 27px;
+  }
+  #lGraph text + text {
+    font-size: 16px;
+  }
+}
+@media (max-width: 1100px) {
+  body:not([data-page="home"]) #find {
+    position: static;
+    transform: none;
+    white-space: nowrap;
+  }
+  body:not([data-page="home"]) #views {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+}
+@media (max-width: 850px) {
+  #lineage .lStats {
+    margin: 18px 0 24px;
+  }
+  #lineage h2 {
+    margin-bottom: 12px;
+  }
+  #lineage .lGrid {
+    margin-top: 22px;
+  }
+}

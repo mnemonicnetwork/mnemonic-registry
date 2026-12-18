@@ -240,3 +240,41 @@ test("burn proof binds the exact MNEMO increase and swap memo", async () => {
   tx.meta.postTokenBalances[0].mint = reserve;
   assert.throws(() => purchase(tx));
 });
+
+import { lineage, inputSeed } from "./public/lineage.js";
+test("lineage follows real intermediates and counts each skipped multiply once", () => {
+  const n = 64,
+    seed = 42;
+  const make = (op, cached) => {
+    const s = { op, n, seed, version: 1 },
+      c = compute(s, cached);
+    return {
+      s,
+      id: idOf(s),
+      base: idOf({ ...s, op: "product" }),
+      mid: hash(c.base),
+      digest: hash(c.out),
+      state: cached ? "Intermediate hit" : "Computed",
+    };
+  };
+  const bytes = compute({ op: "product", n, seed }).base;
+  const a = make("product"),
+    b = make("gram", bytes),
+    c = make("relu", bytes),
+    d = make("square");
+  const x = lineage([a, b, c, b, d]);
+  assert.equal(x.ranked.length, 1);
+  assert.equal(x.ranked[0].records.length, 4);
+  assert.equal(x.hits, 2);
+  assert.equal(x.avoided, 4 * n ** 3);
+  assert.equal(x.ranked[0].mid, a.digest);
+  assert.equal(inputSeed(seed, "A"), 42);
+  assert.equal(inputSeed(seed, "B"), 1515870832);
+  assert.equal(lineage([d]).hits, 0);
+  assert.equal(lineage([]).avoided, 0);
+  assert.equal(lineage([{ ...a, mid: "different" }, b]).ranked.length, 2);
+  assert.equal(
+    lineage([{ ...a, base: "different" }, b]).ranked[0].records[0].id,
+    b.id,
+  );
+});
