@@ -128,3 +128,9 @@ Reserve operations require manual wallet approval. Reconcile outstanding swaps b
 [Explore the graph](https://mnemonicsol.network/#lineage) or open a registry entry and select Lineage. Select input A or B to see its generator seed and the first four Float32 samples. The center node represents P = A × B, even when the product exists only as an intermediate. Select a derived output to inspect its operation, SHA-256 digest and record. Filter the ranked list by seed, fingerprint or digest.
 
 The graph groups versioned workloads by seed, dimension, base fingerprint and intermediate digest. A green path requires an Intermediate hit recorded at publication. Each such hit avoids one dense matrix multiplication, estimated at 2n³ FLOPs. Rankings count distinct workload fingerprints and break ties by avoided work. Counts exclude repeat downloads, exact cache hits and audits. Estimates describe algorithmic work, not measured energy or time.
+
+### [Partial Recall](https://mnemonicsol.network/#recall)
+
+Combine two workloads by addition, subtraction or matrix multiplication in a browser worker. For each branch the worker looks up the exact versioned fingerprint, then its product if needed. Only free registry results are fetched. The worker checks Float32 byte length and SHA-256 against the registry before reuse. A missing or invalid result falls back to local execution. Shared steps execute once per request. Combined results stay local and can be exported with a JSON trace.
+
+The operation baseline counts each distinct step once, including the final merge. A matrix product counts n²(2n−1) arithmetic operations, and ReLU or elementwise addition/subtraction counts n². The optional full run independently computes the result from seeds and compares digests. Timing includes retrieval and verification but excludes worker startup and registry loading. The optional SOL estimate uses your own rate per billion skipped operations. No payment is made.

@@ -1,3 +1,4 @@
+import { matrix, multiply } from "./public/math.js";
 import { createHash } from "node:crypto";
 export const hash = (data) => createHash("sha256").update(data).digest("hex");
 export function spec({ op, n, seed }) {
@@ -12,25 +13,6 @@ export function spec({ op, n, seed }) {
   return { version: 1, op, n, seed };
 }
 export const idOf = (s) => hash(JSON.stringify(spec(s)));
-function matrix(n, s) {
-  const out = new Float32Array(n * n);
-  for (let i = 0; i < out.length; i++) {
-    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
-    out[i] = s / 2147483648 - 1;
-  }
-  return out;
-}
-function multiply(a, b, n, transpose = false) {
-  const c = new Float32Array(n * n);
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < n; j++) {
-      let sum = 0;
-      for (let k = 0; k < n; k++)
-        sum += a[i * n + k] * b[transpose ? j * n + k : k * n + j];
-      c[i * n + j] = sum;
-    }
-  return c;
-}
 export function compute({ op, n, seed }, cached) {
   const from = cached
     ? new Float32Array(Uint8Array.from(cached).buffer)

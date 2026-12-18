@@ -1,3 +1,4 @@
+import { initRecall } from "./recall.js";
 import { terms, reserve, mint } from "./economy.js";
 import { renderLineage } from "./lineage.js";
 function showLineage() {
@@ -76,6 +77,7 @@ const pages = [
     "compute",
     "storage",
     "lineage",
+    "recall",
     "mining",
     "protocol",
   ],
@@ -147,7 +149,7 @@ function route() {
           .join("");
   if (active === "welcome")
     $("views").innerHTML =
-      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a>';
+      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#recall">Partial Recall</a>';
   $("summary").textContent =
     active === "home"
       ? ""
@@ -991,3 +993,5 @@ $("burnAction").onclick = async () => {
     $("burnAction").disabled = false;
   }
 };
+
+initRecall(() => records, refresh, download);

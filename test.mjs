@@ -278,3 +278,46 @@ test("lineage follows real intermediates and counts each skipped multiply once",
     b.id,
   );
 });
+
+import { execute as recall } from "./public/recall-worker.js";
+
+test("Partial Recall verifies a shared product once and matches full execution", async () => {
+  const n = 64, seed = 42;
+  const s = {op:"product", n, seed};
+  const bytes = compute(s).out;
+  const record = {id:idOf(s), price:0, digest:hash(bytes)};
+  const inputs = ["relu", "square"].map(op => ({op, seed}));
+  for (const merge of ["add","subtract","multiply"]) {
+    let calls = 0;
+    const job = {n, inputs, merge, records:[record]};
+    const result = await recall(job, async () => {
+      calls++;
+      return Uint8Array.from(bytes).buffer;
+    });
+    const cold = await recall({...job, records:[]});
+    assert.equal(calls, 1);
+    assert.equal(result.full-result.actual, n*n*(2*n-1));
+    assert.equal(result.hash, cold.hash);
+    assert.equal(result.hash, hash(result.out));
+    const bad = await recall(job, async () => new ArrayBuffer(bytes.length));
+    assert.equal(bad.actual, bad.full);
+    assert.equal(bad.hash, cold.hash);
+    assert.match(bad.trace[0].status, /failed/);
+  }
+});
+
+test("Partial Recall excludes paid records and separates different seeds", async () => {
+  const n = 64, merge = "add";
+  const inputs = [11,12].map(seed => ({seed,op:"gram"}));
+  const records = inputs.map((s,i) => ({
+    id:idOf({...s,n}), price:i, digest:hash(compute({...s,n}).out)
+  }));
+  const calls = [];
+  const result = await recall({n,merge,inputs,records}, async id=>{
+    calls.push(id);
+    return Uint8Array.from(compute({...inputs[0],n}).out).buffer;
+  });
+  assert.deepEqual(calls,[records[0].id]);
+  assert.equal(result.hash, (await recall({n,merge,inputs,records:[]})).hash);
+  assert.equal(result.full-result.actual, 2*n*n*(2*n-1));
+});

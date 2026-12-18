@@ -13,6 +13,7 @@ const assets = new Map(
     "observatory.html",
     "app.js",
     "lineage.js",
+    "math.js", "recall.js", "recall-worker.js",
     "economy.js",
     "sol.js",
     "tree.js",

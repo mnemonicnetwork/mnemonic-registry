@@ -72,7 +72,7 @@
       <a href="#welcome" class="menuLogo">◈</a
       ><a href="#welcome">Introduction</a><a href="#home">Visual explorer</a
       ><a href="#registry">Registry</a><a href="#compute">Compute</a
-      ><a href="/observatory.html">Observatory</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
+      ><a href="/observatory.html">Observatory</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
       ><a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
       <button id="wallet">Connect wallet</button>
@@ -185,10 +185,33 @@
         <button id="submit" class="primary">Execute & publish</button>
       </form>
       <section>
-        <h3>Execution plan</h3>
+        <h3>Execution plan</h3><a href="#recall">Combine two workloads in Partial Recall ↗</a>
         <canvas id="matrix" aria-label="Matrix A input sample"></canvas>
         <div id="plan"></div>
         <div id="result" role="status"></div>
+      </section>
+    </div>
+  </main>
+  <main id="recall" hidden>
+    <small>07　/　Branch execution</small>
+    <h2>Partial Recall</h2>
+    <p>Combine two matrix workloads. Mnemonic checks for free outputs first, then shared products, and computes only the missing steps in your browser.</p>
+    <div class="layout">
+      <form id="recallForm">
+        <h3>Build a workload</h3>
+        <div class="bar" id="inputsA"></div>
+        <div class="bar" id="inputsB"></div>
+        <div class="bar"><label>Dimension<select id="recallN"><option>64</option><option>128</option><option selected>256</option><option>512</option></select></label>
+        <label>Combine<select id="merge"><option value="add">A + B</option><option value="subtract">A − B</option><option value="multiply">A × B</option></select></label></div>
+        <label>Optional cost per billion operations (SOL)<input id="recallRate" type="number" step="any" min="0" max="1000000" placeholder="Enter your rate to estimate savings"></label>
+        <label><input type="checkbox" id="compareFull"> Compare with a full local run</label>
+        <button id="runRecall" class="primary">Run Partial Recall</button>
+        <p>Free · No wallet or publishing. Comparisons run the full workload separately. Timings exclude registry lookup and worker startup. Cost estimates exclude transfer and comparison costs.</p>
+      </form>
+      <section id="recallResult" aria-live="polite">
+        <h3>Try a shared input</h3>
+        <p>Both branches start from the same product when their seeds match. Change one seed to see which steps still carry over.</p>
+        <p>Each downloaded matrix must pass a SHA-256 check. Select the full run to verify the combined result independently.</p>
       </section>
     </div>
   </main>

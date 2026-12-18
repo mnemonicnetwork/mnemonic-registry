@@ -900,3 +900,10 @@ body:is([data-page="welcome"], [data-page="observatory"]) .resources {
     margin-top: 22px;
   }
 }
+#recall > p { max-width: 640px; margin-bottom: 32px; }
+#recallResult code { display:block; overflow-wrap:anywhere; font:12px/1.6 Mono; }
+#recallResult a { text-decoration:underline; }
+.recallMeter { height:12px; background:#eee; margin-bottom:18px; }
+.recallMeter div { height:100%; background:#90efa6; }
+#recall input[type=checkbox] { display:inline; width:auto; }
+#menu {max-height:100dvh; overflow-y:auto}
