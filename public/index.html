@@ -72,7 +72,7 @@
       <a href="#welcome" class="menuLogo">◈</a
       ><a href="#welcome">Introduction</a><a href="#home">Visual explorer</a
       ><a href="#registry">Registry</a><a href="#compute">Compute</a
-      ><a href="/observatory.html">Observatory</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
+      ><a href="/observatory.html">Observatory</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
       ><a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
       <button id="wallet">Connect wallet</button>
@@ -190,6 +190,28 @@
         <div id="plan"></div>
         <div id="result" role="status"></div>
       </section>
+    </div>
+  </main>
+  <main id="fusion" hidden>
+    <small>08　/　Composition</small>
+    <h2>Memory Fusion</h2>
+    <p>Combine two to four open Float32 matrices. Each source is checked against its SHA-256 digest before the new result is published.</p>
+    <div class="layout">
+      <form id="fusionForm">
+        <fieldset id="fusionFields">
+          <div class="bar"><label>Dimensions<select id="fusionN"></select></label>
+          <label>Operation<select id="fusionOp"><option value="mean">Mean</option><option value="sum">Sum</option><option value="hadamard">Element-wise product</option><option value="matmul">Matrix multiplication</option></select></label></div>
+          <div id="fusionSlots"></div>
+          <button type="button" id="moreSource">+ Add source</button>
+          <button type="button" id="lessSource">Remove last</button>
+          <label>Listing price in SOL · 0 for open reuse<input id="fusionPrice" type="number" min="0" max="1" step="0.000000020" required value="0"></label>
+          <button class="primary" id="fusionSubmit" disabled>Fuse &amp; publish</button>
+        </fieldset>
+      </form>
+      <section><h3>Workload fingerprint</h3><svg id="fusionGraph" role="img" aria-label="Selected sources and operation"></svg><code id="fusionId"></code>
+      <div id="fusionStatus" role="status">Reading registry…</div>
+      <p>Source order is part of the fingerprint. Matrix multiplication runs left to right. Other operations combine matching cells.</p>
+      <p>All recipes are public. Only open outputs can become sources, up to eight fusion levels. Paid downloads use the existing publisher split.</p></section>
     </div>
   </main>
   <main id="recall" hidden>

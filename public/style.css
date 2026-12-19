@@ -907,3 +907,19 @@ body:is([data-page="welcome"], [data-page="observatory"]) .resources {
 .recallMeter div { height:100%; background:#90efa6; }
 #recall input[type=checkbox] { display:inline; width:auto; }
 #menu {max-height:100dvh; overflow-y:auto}
+#fusionFields { border:0; padding:0; margin:0; min-width:0; }
+#fusion > p, #fusion section p { max-width:580px; margin-bottom:26px; }
+#fusion code { display:block; overflow-wrap:anywhere; margin:12px 0 20px; }
+#fusionSubmit { background:#9afcb8; }
+#fusion button:disabled { opacity:.45; }
+#fusionStatus { margin:16px 0; }
+.ancestry { margin:20px 0; }
+.ancestry a { display:block; font:12px/1.5 Mono; padding:8px 0; overflow-wrap:anywhere; }
+.ancestry a:hover { background:#e6ffed; }
+.ancestry button { margin-top:12px; }
+@media(max-width:1350px){body:not([data-page="home"]) #find{position:static;transform:none;white-space:nowrap}}
+#fusionGraph { display:block; width:100%; font:11px Mono; margin:12px 0 20px; }
+#fusionGraph:empty { display:none; }
+#fusionGraph a:hover rect { stroke:black; }
+#fusionSubmit {color:#101010}
+#fusion code {max-width:40ch;}

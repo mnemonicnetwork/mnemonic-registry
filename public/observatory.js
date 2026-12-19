@@ -51,7 +51,8 @@ async function load() {
     c.exact +
     (c.exact === 1 ? " exact hit / " : " exact hits / ") +
     c.partial +
-    (c.partial === 1 ? " intermediate hit. " : " intermediate hits. ") + "Estimated time saved uses the original compute time for exact hits only.";
+    (c.partial === 1 ? " intermediate hit. " : " intermediate hits. ") +
+    "Estimated time saved uses the original compute time for exact hits only.";
   for (let i = 13; i >= 0; i--) {
     const d = day(at - i * 86400000),
       rows = records.filter((r) => day(r.created) === d);
@@ -112,7 +113,13 @@ async function load() {
   index.rows.forEach(([id, , op, n, seed], i) =>
     pick.add(
       new Option(
-        op + " · " + n + "² · seed " + seed + " · " + id.slice(0, 14),
+        op +
+          " · " +
+          n +
+          "² · " +
+          (Array.isArray(seed) ? seed.length + " inputs" : "seed " + seed) +
+          " · " +
+          id.slice(0, 14),
         i,
       ),
     ),

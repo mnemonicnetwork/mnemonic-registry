@@ -321,3 +321,33 @@ test("Partial Recall excludes paid records and separates different seeds", async
   assert.equal(result.hash, (await recall({n,merge,inputs,records:[]})).hash);
   assert.equal(result.full-result.actual, 2*n*n*(2*n-1));
 });
+
+import {fuse} from "./engine.mjs";
+import {tree as fusionTree,verify as verifyFusion} from "./public/tree.js";
+test("fusion verifies open sources, ordered identity and membership",async()=>{
+  const n=64;
+  const rows=[1,2,3,4].map(seed=>{
+    const s={version:1,n,seed,op:"product"};
+    const v=new Float32Array(n*n);
+    v.fill(seed);
+    const bytes=Buffer.from(v.buffer);
+    return {s,id:idOf(s),digest:hash(bytes),bytes,price:0};
+  });
+  const inputs=rows.map(r=>r.id),job={version:2,n,op:"mean",inputs};
+  const get=id=>rows.find(r=>r.id===id);
+  const read=d=>rows.find(r=>r.digest===d).bytes;
+  for(const [op,value] of Object.entries({sum:10,mean:2.5,hadamard:24,matmul:24*n**3})){
+    const {out}=await fuse({...job,op},get,read);
+    assert.equal(out.readFloatLE(0),value);
+  }
+  assert.notEqual(idOf(job),idOf({...job,inputs:[...inputs].reverse()}));
+  const {out}=await fuse(job,get,read);
+  const digest=hash(out);
+  const index=await fusionTree([{id:idOf(job),s:job,digest,mid:digest,size:out.length,price:0,owner:null}]);
+  assert(await verifyFusion(index.proof(0),index.root));
+  await assert.rejects(fuse(job,get,()=>Buffer.alloc(4*n*n)),/verification/);
+  await assert.rejects(fuse(job,id=>({...get(id),price:1}),read),/open records/);
+  await assert.rejects(fuse({...job,n:128},get,read),/dimension/);
+  await assert.rejects(fuse(job,()=>null,read),/open records/);
+  await assert.rejects(fuse(job,id=>({...get(id),depth:8}),read),/depth/);
+});

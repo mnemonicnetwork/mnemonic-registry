@@ -22,7 +22,7 @@ import { terms } from "../public/economy.js";
 import { report, balance, processBurn } from "../mining.mjs";
 import { randomUUID } from "node:crypto";
 import { validKey } from "../payments.mjs";
-import { hash, idOf, spec, compute } from "../engine.mjs";
+import { fuse, FusionError, hash, idOf, spec, compute } from "../engine.mjs";
 import { signed, matches, rpc } from "../payments.mjs";
 import {
   observe,
@@ -74,6 +74,34 @@ async function run(b) {
     "Invalid price",
   );
   if (price) signed(owner, terms(id, price, owner), signature);
+  if (s.version === 2) {
+    const { out, depth, ms } = await fuse(
+      s,
+      (key) => json("entries/" + key),
+      download,
+    );
+    const digest = hash(out);
+    const record = await persist(
+      {
+        id,
+        s,
+        digest,
+        mid: digest,
+        depth,
+        ms,
+        size: out.length,
+        price,
+        ...(price ? { plan: 1 } : {}),
+        owner: price ? owner : null,
+        signature: price ? signature : null,
+        state: "Fused",
+        created: Date.now(),
+      },
+      out,
+      out,
+    );
+    return { record, state: record.state, elapsed: performance.now() - start };
+  }
   const base = idOf({ ...s, op: "product" }),
     prior = await json("intermediate/" + base);
   const cached = prior ? await download(prior.digest) : null;
@@ -177,7 +205,10 @@ export default async function handler(req, res) {
     const r = await json("entries/" + b.id);
     assert(r, "Unknown fingerprint");
     if (action === "check") {
-      const { base, out } = compute(r.s);
+      const { base, out } =
+        r.s.version === 2
+          ? await fuse(r.s, (key) => json("entries/" + key), download)
+          : compute(r.s);
       const checks = await Promise.all([
         copies(r.digest, out),
         ...(r.digest === r.mid ? [] : [copies(r.mid, base)]),
@@ -275,7 +306,7 @@ export default async function handler(req, res) {
     }
     res.status(404).json({ error: "Unknown action" });
   } catch (e) {
-    if (e instanceof InputError)
+    if (e instanceof InputError || e instanceof FusionError)
       return res.status(400).json({ error: e.message });
     console.error("Mnemonic API request failed");
     return res

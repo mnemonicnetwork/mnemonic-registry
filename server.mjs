@@ -5,15 +5,18 @@ import http from "node:http";
 import { fork } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
-import { compute, hash, idOf, spec } from "./engine.mjs";
+import { fuse, compute, hash, idOf, spec } from "./engine.mjs";
 import { matches, rpc, signed } from "./payments.mjs";
 const assets = new Map(
   [
     "index.html",
     "observatory.html",
     "app.js",
+    "fusion.js",
     "lineage.js",
-    "math.js", "recall.js", "recall-worker.js",
+    "math.js",
+    "recall.js",
+    "recall-worker.js",
     "economy.js",
     "sol.js",
     "tree.js",
@@ -143,6 +146,36 @@ async function execute(body) {
   if (price) signed(owner, terms(id, price, owner), signature);
   locks.add(id);
   try {
+    if (s.version === 2) {
+      const { out, depth, ms } = await fuse(s, get, read);
+      const digest = store(id, out);
+      if (!(await replica(digest, out)))
+        throw Error("Replica unavailable. Retry publication.");
+      const record = {
+        id,
+        s,
+        digest,
+        mid: digest,
+        depth,
+        ms,
+        size: out.length,
+        price,
+        ...(price ? { plan: 1 } : {}),
+        owner: price ? owner : null,
+        signature: price ? signature : null,
+        state: "Fused",
+        created: Date.now(),
+      };
+      db.prepare("INSERT INTO entries VALUES(?,?)").run(
+        id,
+        JSON.stringify(record),
+      );
+      return {
+        record,
+        state: record.state,
+        elapsed: performance.now() - start,
+      };
+    }
     const base = idOf({ ...s, op: "product" }),
       prior = block(base);
     const cached = prior ? await read(prior) : null;
@@ -269,10 +302,16 @@ http
       const r = get(b.id);
       if (!r) throw Error("Unknown fingerprint");
       if (path === "/api/check") {
+        const { out } =
+          r.s.version === 2 ? await fuse(r.s, get, read) : compute(r.s);
         const copies = await Promise.all(
           [...new Set([r.digest, r.mid])].map(async (d) => {
             let a = primary(d),
               p = await replica(d);
+            if (!a && !p && hash(out) === d) {
+              fs.writeFileSync("data/blocks/" + d, out);
+              a = out;
+            }
             if (!a && p) {
               fs.writeFileSync("data/blocks/" + d, p);
               a = p;
@@ -281,7 +320,7 @@ http
             return { digest: d, primary: !!a, peer: !!p };
           }),
         );
-        return send({ copies, match: hash(compute(r.s).out) === r.digest });
+        return send({ copies, match: hash(out) === r.digest });
       }
       if (path === "/api/invoice") {
         if (!r.price || r.owner === b.buyer)

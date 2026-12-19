@@ -134,3 +134,27 @@ The graph groups versioned workloads by seed, dimension, base fingerprint and in
 Combine two workloads by addition, subtraction or matrix multiplication in a browser worker. For each branch the worker looks up the exact versioned fingerprint, then its product if needed. Only free registry results are fetched. The worker checks Float32 byte length and SHA-256 against the registry before reuse. A missing or invalid result falls back to local execution. Shared steps execute once per request. Combined results stay local and can be exported with a JSON trace.
 
 The operation baseline counts each distinct step once, including the final merge. A matrix product counts n²(2n−1) arithmetic operations, and ReLU or elementwise addition/subtraction counts n². The optional full run independently computes the result from seeds and compares digests. Timing includes retrieval and verification but excludes worker startup and registry loading. The optional SOL estimate uses your own rate per billion skipped operations. No payment is made.
+
+### Memory Fusion
+
+[Open Memory Fusion](https://mnemonicsol.network/#fusion) or [try it locally](http://127.0.0.1:8941/#fusion) after running npm start.
+Select two to four distinct, open Float32 records with matching dimensions.
+Publishing creates a reusable record. Repeating an identical recipe opens the
+existing record without changing ownership or price. A paid listing needs the
+publisher's signature and cannot be used as a fusion input.
+
+POST /api/run accepts a version 2 recipe with version, op, n and inputs (the
+ordered array of source fingerprints). Operations are sum, mean, hadamard
+(element-wise multiplication) and matmul (left to right with Float32 output
+after each multiplication). Inputs are fetched by the server and checked for
+expected dimensions, byte length and SHA-256. Nonfinite results are rejected.
+The recipe fingerprint is SHA-256 of the compact JSON in the field order above.
+The separate output digest identifies the raw Float32 bytes. Source order
+matters even for commutative operations.
+
+Use Registry to inspect, verify, download, export ancestry or start a new
+fusion. The ancestry export includes all referenced records once, with shared
+branches linked by ID. Verification recomputes the selected operation from
+verified direct parents. Inspect each parent for its own verification. Fusion
+depth is limited to eight. In Observatory v2 manifests, the ordered input IDs
+occupy the original seed slot. Version 1 proofs retain their original encoding.

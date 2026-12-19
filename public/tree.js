@@ -8,7 +8,18 @@ export async function sha(text) {
   ).join("");
 }
 export function manifest({ id, s, mid, digest, size, price, owner }) {
-  return [id, s.version, s.op, s.n, s.seed, mid, digest, size, price, owner];
+  return [
+    id,
+    s.version,
+    s.op,
+    s.n,
+    s.inputs ?? s.seed,
+    mid,
+    digest,
+    size,
+    price,
+    owner,
+  ];
 }
 const leaf = (m) => sha("leaf:" + JSON.stringify(m));
 const parent = (a, b) => sha("node:" + a + b);
@@ -48,8 +59,9 @@ export async function verify({ entry, path, root }, trusted) {
   if (root !== trusted || !Array.isArray(entry) || entry.length !== 10)
     return false;
   const [id, version, op, n, seed] = entry;
-  if ((await sha(JSON.stringify({ version, op, n, seed }))) !== id)
-    return false;
+  const spec =
+    version === 2 ? { version, op, n, inputs: seed } : { version, op, n, seed };
+  if ((await sha(JSON.stringify(spec))) !== id) return false;
   let h = await leaf(entry);
   for (const [right, x] of path) {
     if (![0, 1].includes(right) || !/^[a-f0-9]{64}$/.test(x)) return false;

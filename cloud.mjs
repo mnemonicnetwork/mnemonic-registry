@@ -89,8 +89,10 @@ export async function persist(r, base, out) {
     copies(r.mid, base),
     ...(r.mid === r.digest ? [] : [copies(r.digest, out)]),
   ]);
-  const path = "intermediate/" + r.base;
-  await write(path, JSON.stringify({ digest: r.mid }), false, true);
+  if (r.base) {
+    const path = "intermediate/" + r.base;
+    await write(path, JSON.stringify({ digest: r.mid }), false, true);
+  }
   try {
     await write("entries/" + r.id, JSON.stringify(r));
   } catch (e) {

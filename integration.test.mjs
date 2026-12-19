@@ -75,6 +75,27 @@ test(
     assert.equal(report.sample.find((r) => r.digest === digest).replica, false);
     const audit = await (await post("check", { id })).json();
     assert(audit.match && audit.copies.every((c) => c.primary && c.peer));
+    const job = {
+      version: 2,
+      n: 64,
+      op: "mean",
+      inputs: [first.record.id, id],
+    };
+    const a = await (await post("run", job)).json();
+    assert.equal(a.state, "Fused");
+    assert.equal(a.record.id, idOf(job));
+    assert.equal((await (await post("run", job)).json()).state, "Exact hit");
+    const b = await (
+      await post("run", { ...job, op: "sum", inputs: [id, a.record.id] })
+    ).json();
+    assert.equal(b.record.depth, 2);
+    const request = { id: b.record.id };
+    assert.equal(
+      hash(Buffer.from(await (await post("fetch", request)).arrayBuffer())),
+      b.record.digest,
+    );
+    assert.equal((await (await post("check", request)).json()).match, true);
+    assert.equal((await post("run", { ...job, inputs: [id, id] })).status, 400);
     assert.equal((await post("run", { ...s, n: -1 })).status, 400);
     assert.equal(
       (await post("run", { ...s, seed: 346, owner: "bad", price: 100 })).status,

@@ -1,3 +1,4 @@
+import {setupFusion,operators,ancestry} from "./fusion.js";
 import { initRecall } from "./recall.js";
 import { terms, reserve, mint } from "./economy.js";
 import { renderLineage } from "./lineage.js";
@@ -8,6 +9,7 @@ function showLineage() {
 }
 const $ = (id) => document.getElementById(id),
   names = {
+    ...operators,
     product: "Matrix product",
     gram: "Gram matrix",
     square: "Matrix square",
@@ -55,6 +57,7 @@ async function api(path, body) {
 async function refresh() {
   const d = await api("registry");
   records = d.records;
+  if (!$("fusion").hidden && !$("fusionFields").disabled) loadFusion(location.hash.split("/")[1]);
   if (!$("lineage").hidden) showLineage();
   local = d.local;
   $("summary").textContent =
@@ -77,6 +80,7 @@ const pages = [
     "compute",
     "storage",
     "lineage",
+    "fusion",
     "recall",
     "mining",
     "protocol",
@@ -112,6 +116,7 @@ function route() {
   mode = Math.max(0, modes.indexOf(page));
   frame = 0;
   menu(false);
+  if (active === "fusion" && records.length) loadFusion(id);
   if (active === "lineage" && records.length) showLineage();
   if (active === "mining") loadMining();
   if (active === "registry") {
@@ -149,7 +154,7 @@ function route() {
           .join("");
   if (active === "welcome")
     $("views").innerHTML =
-      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#recall">Partial Recall</a>';
+      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
   $("summary").textContent =
     active === "home"
       ? ""
@@ -171,7 +176,7 @@ function matches() {
     ...pages.map((p) => [p, p[0].toUpperCase() + p.slice(1)]),
     ...records.map((r) => [
       "registry/" + r.id,
-      names[r.s.op] + " · " + r.s.n + "² · " + r.s.seed + " · " + short(r.id),
+      names[r.s.op] + " · " + r.s.n + "² · " + (r.s.inputs ? r.s.inputs.length+" sources" : r.s.seed) + " · " + short(r.id),
     ]),
   ];
   $("matches").innerHTML =
@@ -289,9 +294,9 @@ function draw() {
   };
   if (mode === 1) {
     const parts = [
-      "Seed " + r.s.seed,
+      r.s.inputs ? r.s.inputs.length+" sources" : "Seed " + r.s.seed,
       r.s.n + " × " + r.s.n,
-      "A × B",
+      r.s.inputs ? "Fusion" : "A × B",
       names[r.s.op],
       "Float32",
       short(r.digest),
@@ -414,7 +419,7 @@ function draw() {
       const a = (i / records.length) * 6.283 + frame * 0.06,
         X = 220 * Math.cos(a),
         Y = 220 * Math.sin(a);
-      const o = v.mid === r.mid;
+      const o = r.s.inputs ? r.s.inputs.includes(v.id) : v.mid === r.mid;
       x.beginPath();
       x.moveTo(0, 0);
       x.quadraticCurveTo(-Y * 0.34, X * 0.34, X, Y);
@@ -426,10 +431,11 @@ function draw() {
     });
     x.fillStyle = "white";
     x.fillRect(-70, -14, 140, 28);
-    label("AB / " + short(r.mid), 0, 4);
+    label((r.s.inputs?"Fusion / ":"AB / ") + short(r.mid), 0, 4);
   } else if (mode === 3) {
     x.translate(-213, -213);
-    grid(x, r.s, 426, frame * 6);
+    if(r.s.inputs) r.s.inputs.forEach((id,i)=>label("Input "+(i+1)+" · "+short(id),213,140+i*38));
+    else grid(x, r.s, 426, frame * 6);
   } else {
     const bits = r.digest
       .split("")
@@ -513,8 +519,7 @@ function list() {
           names[r.s.op] +
           "<small>" +
           r.s.n +
-          "² · seed " +
-          r.s.seed +
+          (r.s.inputs?"² · "+r.s.inputs.length+" sources":"² · seed "+r.s.seed) +
           '</small></span><span style="font:11px Mono">' +
           short(r.id) +
           "</span>" +
@@ -556,6 +561,17 @@ function inspect(r) {
     '</button><button id="audit">Verify & recompute</button><button id="receipt">Manifest</button><a class="lLink" href="#lineage/' +
     r.id +
     '">Lineage</a><div id="check"></div>';
+  if(r.s.inputs){
+    $("inspect").querySelector(".lLink").remove();
+    $("inspect").append(ancestry(r,records,names,download));
+  }
+  if(!r.price && (r.depth||0)<8){
+    const link=document.createElement("a");
+    link.href="#fusion/"+r.id;
+    link.className="lLink";
+    link.textContent="Use in Memory Fusion";
+    $("inspect").append(link);
+  }
   $("receipt").onclick = () =>
     download(JSON.stringify(r, null, 2), r.id + ".json");
   $("audit").onclick = () => audit(r, $("check"));
@@ -577,7 +593,7 @@ function download(data, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function audit(r, target) {
-  target.textContent = "Recomputing from seed…";
+  target.textContent = r.s.inputs ? "Recomputing from verified sources…" : "Recomputing from seed…";
   const d = await api("check", { id: r.id });
   target.innerHTML =
     row("Recomputed", d.match ? "Digest matches" : "Mismatch") +
@@ -874,6 +890,10 @@ $("example").onclick = async () => {
     $("example").disabled = false;
   }
 };
+const loadFusion=setupFusion({names,records:()=>records,api,refresh,download,authorize:async(id,price)=>{
+  const owner=await connect();
+  return {owner,signature:await sign(terms(id,price,owner))};
+}});
 route();
 refresh();
 
