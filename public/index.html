@@ -72,7 +72,7 @@
       <a href="#welcome" class="menuLogo">◈</a
       ><a href="#welcome">Introduction</a><a href="#home">Visual explorer</a
       ><a href="#registry">Registry</a><a href="#compute">Compute</a
-      ><a href="/observatory.html">Observatory</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
+      ><a href="/observatory.html">Observatory</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
       ><a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
       <button id="wallet">Connect wallet</button>
@@ -189,6 +189,30 @@
         <canvas id="matrix" aria-label="Matrix A input sample"></canvas>
         <div id="plan"></div>
         <div id="result" role="status"></div>
+      </section>
+    </div>
+  </main>
+  <main id="compiler" hidden>
+    <small>09　/　Batch optimization</small>
+    <h2>Memory Compiler</h2>
+    <p>Group matrix requests, reuse verified open results and run independent steps in parallel in your browser.</p>
+    <div class="layout">
+      <form id="batchForm">
+        <fieldset id="batchFields">
+          <h3>Workload</h3>
+          <div class="bar"><label>Matrix size<select id="batchSize"><option>64</option><option>128</option><option selected>256</option><option>512</option></select></label>
+          <label>Worker limit<select id="batchLimit"><option>1</option><option>2</option><option selected>4</option></select></label></div>
+          <div id="batchRows"></div>
+          <button type="button" id="batchAdd">+ Add request</button>
+          <button class="primary" id="batchCompile">Compile plan</button>
+          <p>Use the same seed to share a matrix product across operations. Up to 16 requests per batch.</p>
+        </fieldset>
+      </form>
+      <section><h3>Execution plan</h3>
+        <p id="batchStatus" role="status">Compile to compare arithmetic costs before running the batch.</p>
+        <div id="batchPlan"></div>
+        <button id="batchRun" class="primary" hidden>Execute plan</button>
+        <div id="batchResults"></div>
       </section>
     </div>
   </main>

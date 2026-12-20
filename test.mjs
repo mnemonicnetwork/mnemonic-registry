@@ -351,3 +351,33 @@ test("fusion verifies open sources, ordered identity and membership",async()=>{
   await assert.rejects(fuse(job,()=>null,read),/open records/);
   await assert.rejects(fuse(job,id=>({...get(id),depth:8}),read),/depth/);
 });
+
+import { compile, executePlan, step } from './public/plan.js'
+test('compiler shares intermediates, schedules independent products and preserves order',async()=>{
+ const requests=['gram','relu','gram','square'].map((op,i)=>({op,seed:i===3?2:1}))
+ const plan=await compile(64,requests,[],()=>assert.fail())
+ assert.equal(plan.duplicates,1)
+ assert.equal(plan.tasks.length,5)
+ const lanes=new Set()
+ const outputs=await executePlan(plan,(spec,base,lane)=>{lanes.add(lane);return step(spec,base)},2)
+ assert.equal(lanes.size,2)
+ assert.equal(plan.original-plan.optimized,plan.sharedSavings)
+ outputs.forEach((t,i)=>assert.deepEqual(Buffer.from(t.out.buffer),compute({...requests[i],n:64}).out))
+})
+test('compiler verifies free records, prunes parents and recomputes invalid bytes',async()=>{
+ const s={version:1,op:'gram',seed:2,n:64}
+ const bytes=compute(s).out
+ const record={id:idOf(s),digest:hash(bytes),price:0}
+ const cached=await compile(64,[s,s],[record],()=>Uint8Array.from(bytes).buffer)
+ assert.equal(cached.optimized,0)
+ assert.equal(cached.tasks.length,1)
+ assert.equal((await executePlan(cached,()=>assert.fail()))[0].hash,record.digest)
+ for(const fetch of [()=>new ArrayBuffer(bytes.length),()=>new ArrayBuffer(3),()=>{throw Error()}]){
+ const plan=await compile(64,[s,s],[record],fetch)
+ assert(plan.tasks[1].fallback)
+ assert.equal((await executePlan(plan,step))[0].hash,record.digest)
+ }
+ let fetched=false
+ const paid=await compile(64,[s,s],[{...record,price:1}],()=>{fetched=true})
+ assert(!fetched && paid.optimized>0)
+})

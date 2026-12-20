@@ -923,3 +923,17 @@ body:is([data-page="welcome"], [data-page="observatory"]) .resources {
 #fusionGraph a:hover rect { stroke:black; }
 #fusionSubmit {color:#101010}
 #fusion code {max-width:40ch;}
+#compiler > p {max-width:600px;margin-bottom:32px}
+#batchFields {border:none;min-width:0;margin:0;padding:0}
+#batchRows .bar {display:grid;grid-template-columns:1.5fr 1fr auto;align-items:center;gap:14px}
+#batchRows label {margin:8px 0}
+#batchRows {margin-bottom:20px}
+#batchRows button {padding:6px}
+#batchStatus,#batchPlan p {font-size:16px;margin:14px 0}
+#batchPlan h4,#batchResults h4 {margin:20px 0 6px;font-weight:500}
+#batchRun {background:#9afcb8;color:black;margin-top:18px}
+#compiler button:disabled {opacity:.45}
+#compiler .row {gap:10px;white-space:normal}
+#compiler .row a {text-decoration:underline}
+#batchResults button {margin:6px 4px 0 0}
+#compiler .recallMeter {margin-top:10px}

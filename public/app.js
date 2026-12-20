@@ -1,3 +1,4 @@
+import {initCompiler} from "./compiler.js";
 import {setupFusion,operators,ancestry} from "./fusion.js";
 import { initRecall } from "./recall.js";
 import { terms, reserve, mint } from "./economy.js";
@@ -80,6 +81,7 @@ const pages = [
     "compute",
     "storage",
     "lineage",
+    "compiler",
     "fusion",
     "recall",
     "mining",
@@ -154,7 +156,7 @@ function route() {
           .join("");
   if (active === "welcome")
     $("views").innerHTML =
-      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
+      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
   $("summary").textContent =
     active === "home"
       ? ""
@@ -1015,3 +1017,5 @@ $("burnAction").onclick = async () => {
 };
 
 initRecall(() => records, refresh, download);
+
+initCompiler(api,download);
