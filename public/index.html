@@ -72,7 +72,7 @@
       <a href="#welcome" class="menuLogo">◈</a
       ><a href="#welcome">Introduction</a><a href="#home">Visual explorer</a
       ><a href="#registry">Registry</a><a href="#compute">Compute</a
-      ><a href="/observatory.html">Observatory</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
+      ><a href="/observatory.html">Observatory</a><a href="#evolution">Memory Evolution</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
       ><a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
       <button id="wallet">Connect wallet</button>
@@ -190,6 +190,30 @@
         <div id="plan"></div>
         <div id="result" role="status"></div>
       </section>
+    </div>
+  </main>
+  <main id="evolution" hidden>
+    <small>10　/　Version history</small>
+    <h2>Memory Evolution</h2>
+    <p>Run a matrix calculation, then branch from any revision. Keep the seed and size to reuse its verified product.</p>
+    <div class="layout">
+      <section><h3>Revision tree</h3><div id="evHistory"></div>
+        <figure id="evMaps" hidden><canvas width="600" height="290" id="evCanvas"></canvas><figcaption><span id="evLabel"></span><br>Black indicates negative values, green positive. All panels share one scale.</figcaption></figure>
+        <p>Saved on this device. Green marks the selected revision. Start from an open computation in the <a href="#registry">registry</a> or create a new root.</p>
+        <details><summary>Verify an exported history</summary>
+        <p>Recompute recipes and check the output hashes and parent links. This does not authenticate a publisher or import data.</p>
+        <input type="file" id="evFile" accept=".json" aria-label="Exported revision history"><p id="evCheck" role="status"></p></details>
+      </section>
+      <form id="evForm"><fieldset id="evFields">
+        <h3>Workload</h3>
+        <label>Operation<select id="evOp"><option value="product">Matrix product</option><option value="relu">ReLU</option><option value="gram">Gram matrix</option><option value="square">Square</option></select></label>
+        <div class="bar"><label>Size<select id="evN"><option>64</option><option selected>128</option><option>256</option><option>512</option></select></label>
+        <label>Seed<input id="evSeed" type="number" min="1" max="2147483647" required value="42"></label></div>
+        <button class="primary" id="evRun">Create root</button> <button type="button" id="evNew" hidden>New root</button>
+        <p id="evStatus" role="status"></p>
+        <div id="evReport"></div>
+        <div id="evActions" hidden><button type="button" id="evVerify">Verify ancestry</button><button type="button" id="evExport">Export history</button><button type="button" id="evMatrix">Matrix .f32</button></div>
+      </fieldset></form>
     </div>
   </main>
   <main id="compiler" hidden>

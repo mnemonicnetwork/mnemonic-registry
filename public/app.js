@@ -1,3 +1,4 @@
+import { evolution } from "./evolution.js";
 import {initCompiler} from "./compiler.js";
 import {setupFusion,operators,ancestry} from "./fusion.js";
 import { initRecall } from "./recall.js";
@@ -81,6 +82,7 @@ const pages = [
     "compute",
     "storage",
     "lineage",
+    "evolution",
     "compiler",
     "fusion",
     "recall",
@@ -103,6 +105,7 @@ function menu(open) {
   $("toggle").textContent = open ? "×" : "[M]";
   document.body.classList.toggle("open", open);
 }
+const openEvolution=evolution(api,download);
 function route() {
   const [page, id] = location.hash.slice(1).split("/");
   const active =
@@ -118,6 +121,7 @@ function route() {
   mode = Math.max(0, modes.indexOf(page));
   frame = 0;
   menu(false);
+  if (active === "evolution") openEvolution(id);
   if (active === "fusion" && records.length) loadFusion(id);
   if (active === "lineage" && records.length) showLineage();
   if (active === "mining") loadMining();
@@ -156,7 +160,7 @@ function route() {
           .join("");
   if (active === "welcome")
     $("views").innerHTML =
-      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
+      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#evolution">Evolution</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
   $("summary").textContent =
     active === "home"
       ? ""
@@ -508,7 +512,7 @@ function list() {
       .toLowerCase()
       .includes(q),
   );
-  if (!items.some((r) => r.id === selected)) selected = items[0]?.id;
+  if (records.length && !items.some((r) => r.id === selected)) selected = items[0]?.id;
   $("list").innerHTML =
     items
       .map(
@@ -566,6 +570,13 @@ function inspect(r) {
   if(r.s.inputs){
     $("inspect").querySelector(".lLink").remove();
     $("inspect").append(ancestry(r,records,names,download));
+  }
+  if(!r.price && !r.s.inputs){
+    const fork=document.createElement("a");
+    fork.href="#evolution/"+r.id;
+    fork.className="lLink";
+    fork.textContent="Fork in Memory Evolution";
+    $("inspect").append(fork);
   }
   if(!r.price && (r.depth||0)<8){
     const link=document.createElement("a");

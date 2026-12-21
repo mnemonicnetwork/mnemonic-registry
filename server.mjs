@@ -12,6 +12,8 @@ const assets = new Map(
     "index.html",
     "observatory.html",
     "app.js",
+    "evolution.js",
+    "evolution-worker.js",
     "fusion.js",
     "compiler.js",
     "compiler-worker.js",

@@ -381,3 +381,23 @@ test('compiler verifies free records, prunes parents and recomputes invalid byte
  const paid=await compile(64,[s,s],[{...record,price:1}],()=>{fetched=true})
  assert(!fetched && paid.optimized>0)
 })
+
+import {evolve,audit as verifyEvolution} from './public/evolution-worker.js';
+test('Evolution shares only matching products and detects altered history',async()=>{
+ const s={n:64,seed:42,op:'product'};
+ const root=await evolve(s,null,{id:idOf(s),digest:hash(compute(s).out),price:0});
+ for(const op of ['gram','relu','square']){
+  const r=await evolve({...s,op},root);
+  assert.equal(r.output,hash(compute(r.s).out));
+  assert.equal(r.saved,64*64*127);
+  assert.equal(await verifyEvolution([root,r]),2);
+  await assert.rejects(verifyEvolution([root,{...r,parent:null}]));
+  await assert.rejects(verifyEvolution([root,{...r,output:'bad'}]));
+ }
+ assert.equal((await evolve({...s,seed:43},root)).saved,0);
+ assert.equal((await evolve({...s,n:128},root)).diff,null);
+ await assert.rejects(evolve(s,root));
+ await assert.rejects(evolve(s,null,{price:1}));
+ root.base[0]+=1;
+ await assert.rejects(evolve({...s,op:'relu'},root));
+});
