@@ -1,3 +1,4 @@
+import { forks } from "./forks.js";
 import { evolution } from "./evolution.js";
 import {initCompiler} from "./compiler.js";
 import {setupFusion,operators,ancestry} from "./fusion.js";
@@ -83,6 +84,7 @@ const pages = [
     "storage",
     "lineage",
     "evolution",
+    "forks",
     "compiler",
     "fusion",
     "recall",
@@ -106,6 +108,7 @@ function menu(open) {
   document.body.classList.toggle("open", open);
 }
 const openEvolution=evolution(api,download);
+const openForks=forks(api,download);
 function route() {
   const [page, id] = location.hash.slice(1).split("/");
   const active =
@@ -122,6 +125,7 @@ function route() {
   frame = 0;
   menu(false);
   if (active === "evolution") openEvolution(id);
+  if(active==="forks") openForks(id);
   if (active === "fusion" && records.length) loadFusion(id);
   if (active === "lineage" && records.length) showLineage();
   if (active === "mining") loadMining();
@@ -160,7 +164,7 @@ function route() {
           .join("");
   if (active === "welcome")
     $("views").innerHTML =
-      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#evolution">Evolution</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
+      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#forks">Forks</a><a href="#evolution">Evolution</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
   $("summary").textContent =
     active === "home"
       ? ""
@@ -571,6 +575,7 @@ function inspect(r) {
     $("inspect").querySelector(".lLink").remove();
     $("inspect").append(ancestry(r,records,names,download));
   }
+  const forkLink=document.createElement("a"); forkLink.href="#forks/"+r.id;forkLink.className="lLink";forkLink.textContent="Memory Forks";$("inspect").append(forkLink);
   if(!r.price && !r.s.inputs){
     const fork=document.createElement("a");
     fork.href="#evolution/"+r.id;

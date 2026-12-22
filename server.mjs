@@ -13,6 +13,7 @@ const assets = new Map(
     "observatory.html",
     "app.js",
     "evolution.js",
+    "forks.js","fork-worker.js",
     "evolution-worker.js",
     "fusion.js",
     "compiler.js",

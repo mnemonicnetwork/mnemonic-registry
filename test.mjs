@@ -401,3 +401,30 @@ test('Evolution shares only matching products and detects altered history',async
  root.base[0]+=1;
  await assert.rejects(evolve({...s,op:'relu'},root));
 });
+
+import {root as forkRoot,branch as forkBranch,verify as verifyFork} from './public/fork-worker.js'
+test('fork incremental edits agree with uncached transforms and reject altered ancestry', async()=>{
+ const s={version:1,op:'product',n:64,seed:42}
+ const bytes=Uint8Array.from(compute(s).out).buffer
+ const record={s,id:idOf(s),digest:hash(Buffer.from(bytes))}
+ const origin=await forkRoot(record,bytes)
+ await assert.rejects(forkRoot(record,new ArrayBuffer(bytes.byteLength)))
+ for(const op of ['square','gram','relu','identity']){
+ const a=await forkBranch(origin,{op,index:3,value:-1})
+ const edit={op,index:137,value:2.75}
+ const b=await forkBranch(a,edit)
+ const full=await forkBranch(a,edit,true)
+ assert.deepEqual(b.out,full.out)
+ assert.equal(b.count,op==='identity'?0:op==='relu'?1:127)
+ const chain=[origin,a,b].map(x=>x.receipt)
+ assert.equal(await verifyFork(origin,chain),b.receipt.revision)
+ await assert.rejects(verifyFork(origin,[chain[0],chain[2]]))
+ await assert.rejects(verifyFork(origin,[chain[0],chain[1],{...chain[2],output:'invalid'}]))
+ }
+})
+test('fusion results can start a fork with a verified Float32 payload',async()=>{
+ const s={version:2,n:64,op:'mean',inputs:['a'.repeat(64),'b'.repeat(64)]}
+ const bytes=new ArrayBuffer(64*64*4)
+ const r=await forkRoot({s,id:idOf(s),digest:hash(Buffer.from(bytes))},bytes)
+ assert.equal((await forkBranch(r,{op:'relu',index:17,value:9})).out[17],9)
+})

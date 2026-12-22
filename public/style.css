@@ -958,3 +958,20 @@ body:is([data-page="welcome"], [data-page="observatory"]) .resources {
 #evolution summary{cursor:pointer}
 #evolution input[type=file]{max-width:100%}
 #evolution{padding-bottom:100px}
+#forks{padding-bottom:90px}
+#forks section,#fkFields{min-width:0}
+#fkFields{margin:0;border:none;padding:0}
+#forks select,#forks input{max-width:100%;width:100%}
+#forks label{display:block;margin:16px 0}
+#forks .bar label{width:46%}
+#fkTree{overflow:auto;max-height:360px;padding:10px 0}
+#fkTree div{width:max-content;padding:5px 0;position:relative}
+#fkTree div div{margin-left:12px;border-left:1px solid #999;padding-left:18px}
+#fkTree div div:before{content:"";position:absolute;top:24px;left:0;width:18px;border-top:1px solid #999}
+#fkTree button{border:1px solid;border-radius:5px;padding:10px;font:13px monospace}
+#fkTree button.chosen,#fkTree button:hover{background:#9df9b7;color:black}
+#fkHashes code{display:block;overflow-wrap:anywhere;white-space:normal;margin:6px 0 15px}
+#fkDetails,#fkOriginal,#fkStats,#fkStatus,#fkFigure{font:13px/1.65 monospace;overflow-wrap:anywhere}
+#fkFigure{margin:24px 0}
+#fkCanvas{width:100%;height:auto}
+#fkDetails button,#fkPaid a{text-decoration:underline}

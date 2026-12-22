@@ -72,7 +72,7 @@
       <a href="#welcome" class="menuLogo">◈</a
       ><a href="#welcome">Introduction</a><a href="#home">Visual explorer</a
       ><a href="#registry">Registry</a><a href="#compute">Compute</a
-      ><a href="/observatory.html">Observatory</a><a href="#evolution">Memory Evolution</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
+      ><a href="/observatory.html">Observatory</a><a href="#forks">Memory Forks</a><a href="#evolution">Memory Evolution</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
       ><a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
       <button id="wallet">Connect wallet</button>
@@ -192,6 +192,31 @@
       </section>
     </div>
   </main>
+<main id="forks" hidden>
+<small>11　/　Branching</small><h2>Memory Forks</h2>
+<p>Start with a published matrix. Edit one cell, then compare the result with its parent. Fork the same operation again to reuse unchanged output cells.</p>
+<div class="layout">
+<section>
+<label>Published output<select id="fkSource"></select></label>
+<div id="fkPaid" hidden>Choose the .f32 file from your paid retrieval. <a id="fkBuy">Retrieve from registry</a><input type="file" id="fkBytes" accept=".f32"></div>
+<h3>Branches</h3><div id="fkTree"></div>
+<figure id="fkFigure" hidden><canvas id="fkCanvas" width="900" height="300"></canvas><figcaption>Parent　 /　 Child　 /　 Difference<br>Green is positive, black is negative. Shared scale.</figcaption></figure>
+<p id="fkStats"></p>
+</section>
+<section><form id="fkForm"><fieldset id="fkFields" disabled>
+<h3>Fork selected revision</h3>
+<label>Transform<select id="fkOp"><option value="square">Square · X × X</option><option value="gram">Gram · X × Xᵀ</option><option value="relu">ReLU</option><option value="identity">Edited input only</option></select></label>
+<div class="bar"><label>Row<input type="number" required min="1" value="1" id="fkRow"></label><label>Column<input type="number" required min="1" value="1" id="fkCol"></label></div>
+<label>Input value<input type="number" step="any" required id="fkValue"></label>
+<p id="fkOriginal"></p>
+<button class="primary">Run fork</button>
+</fieldset></form>
+<p role="status" id="fkStatus"></p>
+<div id="fkDetails" hidden><div id="fkHashes"></div>
+<button id="fkVerify">Verify full path</button> · <button id="fkSave">Export receipts</button> · <button id="fkOut">Download matrix</button>
+<label>Verify a receipt chain against this source<input type="file" id="fkFile" accept=".json"></label></div>
+<p>Branches stay in this session. Export the path before changing sources. Verification recomputes every transform from the verified registry output.</p>
+</section></div></main>
   <main id="evolution" hidden>
     <small>10　/　Version history</small>
     <h2>Memory Evolution</h2>
