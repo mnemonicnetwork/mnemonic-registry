@@ -1,5 +1,5 @@
 const $ = (k) => document.getElementById("fk" + k);
-export function forks(api, download) {
+export function forks(api, download, compare) {
   let worker,
     nodes = [],
     current,
@@ -58,8 +58,10 @@ export function forks(api, download) {
     cell();
     $("Details").hidden = false;
     $("Figure").hidden = !parent;
+    $("Delta").hidden = !parent;
     $("Stats").textContent = "Verified published output · " + r.n + " × " + r.n;
     if (parent) {
+      $("Delta").onclick = () => compare(parent,item);
       const delta = out.map((x, i) => x - parent.out[i]);
       const ctx = $("Canvas").getContext("2d");
       let scale = 0,
@@ -155,6 +157,7 @@ export function forks(api, download) {
     worker?.terminate();
     worker = new Worker("/fork-worker.js", { type: "module" });
     current = null;
+    $("Delta").hidden = true;
     nodes = [];
     $("Tree").replaceChildren();
     $("Stats").textContent = "";

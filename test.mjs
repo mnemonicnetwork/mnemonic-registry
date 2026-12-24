@@ -428,3 +428,31 @@ test('fusion results can start a fork with a verified Float32 payload',async()=>
  const r=await forkRoot({s,id:idOf(s),digest:hash(Buffer.from(bytes))},bytes)
  assert.equal((await forkBranch(r,{op:'relu',index:17,value:9})).out[17],9)
 })
+
+import { encode as packDelta, restore as restoreDelta } from "./public/delta.js";
+test("Memory Delta preserves exact words across sparse and dense changes", async () => {
+  const base = new Uint8Array(64*64*4);
+  for (const count of [0,1,128,129,4096]) {
+    const target = base.slice();
+    new Float32Array(target.buffer).fill(-0,0,count);
+    const patch = await packDelta(base,target);
+    assert.equal(patch.length,69+Math.min(count*8,512+count*4));
+    const {child,indices} = await restoreDelta(base,patch);
+    assert.deepEqual(child,target);
+    assert.equal(indices.length,count);
+  }
+});
+test("Memory Delta rejects corruption, wrong parents and untrusted outputs", async () => {
+  const base = new Uint8Array(64*64*4);
+  const target = base.slice();
+  target[8]=1;
+  const patch=await packDelta(base,target);
+  await assert.rejects(restoreDelta(target,patch),/Parent/);
+  await assert.rejects(restoreDelta(base,patch,"0".repeat(64)),/Child/);
+  await assert.rejects(restoreDelta(base,patch.slice(0,-1)));
+  await assert.rejects(packDelta(base,new Uint8Array(128*128*4)));
+  patch[73]=4;
+  await assert.rejects(restoreDelta(base,patch),/Child/);
+  patch[69]=255;patch[70]=255;
+  await assert.rejects(restoreDelta(base,patch),/entry/);
+});

@@ -975,3 +975,11 @@ body:is([data-page="welcome"], [data-page="observatory"]) .resources {
 #fkFigure{margin:24px 0}
 #fkCanvas{width:100%;height:auto}
 #fkDetails button,#fkPaid a{text-decoration:underline}
+#delta{padding-bottom:110px}
+#delta section{min-width:0}
+#delta label,#mdHash{display:block;overflow-wrap:anywhere;margin:16px 0}
+#delta input{display:block;width:100%;margin-top:8px}
+#mdMap{width:min(100%,290px);image-rendering:pixelated}
+#mdReport,#mdStatus{font:14px/1.6 monospace}
+#delta button{text-decoration:underline}
+#mdMap{display:block;margin:16px 0} #delta button{scroll-margin-bottom:100px}

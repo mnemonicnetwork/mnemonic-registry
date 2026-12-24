@@ -72,7 +72,7 @@
       <a href="#welcome" class="menuLogo">◈</a
       ><a href="#welcome">Introduction</a><a href="#home">Visual explorer</a
       ><a href="#registry">Registry</a><a href="#compute">Compute</a
-      ><a href="/observatory.html">Observatory</a><a href="#forks">Memory Forks</a><a href="#evolution">Memory Evolution</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
+      ><a href="/observatory.html">Observatory</a><a href="#forks">Memory Forks</a><a href="#delta">Memory Delta</a><a href="#evolution">Memory Evolution</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
       ><a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
       <button id="wallet">Connect wallet</button>
@@ -192,6 +192,23 @@
       </section>
     </div>
   </main>
+<main id="delta" hidden>
+<small>12　/　Incremental storage</small><h2>Memory Delta</h2>
+<p>Keep the parent and store only the edits. <a class="lLink" href="#forks">Create a fork</a> and choose Memory Delta, or compare two files here.</p>
+<div class="layout"><section>
+<form id="mdForm">
+<label>Parent matrix (.f32)<input required type="file" accept=".f32" id="mdParent"></label>
+<label>Child matrix or saved patch<input required type="file" accept=".f32,.mdelta" id="mdChild"></label>
+<label>Expected child SHA-256 (optional)<input id="mdExpected" pattern="[a-fA-F0-9]{64}" placeholder="Paste the hash from a trusted receipt"></label>
+<button class="lLink">Build or restore</button></form>
+<p id="mdStatus" role="status"></p>
+<small>Files stay in this browser. Use square Float32 matrices of side 64, 128, 256 or 512. An embedded hash checks consistency. Use an independent receipt to verify the result against a known source.</small>
+</section><section id="mdReport" hidden>
+<h3 id="mdSavings"></h3><p id="mdSizes"></p>
+<div><button id="mdBase">Save parent</button> · <button id="mdPatch">Save patch</button> · <button id="mdResult">Save restored matrix</button></div><canvas id="mdMap" aria-label="Changed cells in green"></canvas>
+<p id="mdDetail"></p>Reconstructed SHA-256<code id="mdHash"></code>
+
+</section></div></main>
 <main id="forks" hidden>
 <small>11　/　Branching</small><h2>Memory Forks</h2>
 <p>Start with a published matrix. Edit one cell, then compare the result with its parent. Fork the same operation again to reuse unchanged output cells.</p>
@@ -201,7 +218,7 @@
 <div id="fkPaid" hidden>Choose the .f32 file from your paid retrieval. <a id="fkBuy">Retrieve from registry</a><input type="file" id="fkBytes" accept=".f32"></div>
 <h3>Branches</h3><div id="fkTree"></div>
 <figure id="fkFigure" hidden><canvas id="fkCanvas" width="900" height="300"></canvas><figcaption>Parent　 /　 Child　 /　 Difference<br>Green is positive, black is negative. Shared scale.</figcaption></figure>
-<p id="fkStats"></p>
+<p id="fkStats"></p><button hidden id="fkDelta" class="lLink">Open in Memory Delta</button>
 </section>
 <section><form id="fkForm"><fieldset id="fkFields" disabled>
 <h3>Fork selected revision</h3>

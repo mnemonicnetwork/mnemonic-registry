@@ -1,3 +1,4 @@
+import { deltaUI } from "./delta-ui.js";
 import { forks } from "./forks.js";
 import { evolution } from "./evolution.js";
 import {initCompiler} from "./compiler.js";
@@ -84,7 +85,7 @@ const pages = [
     "storage",
     "lineage",
     "evolution",
-    "forks",
+    "forks","delta",
     "compiler",
     "fusion",
     "recall",
@@ -108,7 +109,7 @@ function menu(open) {
   document.body.classList.toggle("open", open);
 }
 const openEvolution=evolution(api,download);
-const openForks=forks(api,download);
+const openForks=forks(api,download,deltaUI(download));
 function route() {
   const [page, id] = location.hash.slice(1).split("/");
   const active =
@@ -164,7 +165,7 @@ function route() {
           .join("");
   if (active === "welcome")
     $("views").innerHTML =
-      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#forks">Forks</a><a href="#evolution">Evolution</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
+      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#forks">Forks</a><a href="#delta">Delta</a><a href="#evolution">Evolution</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
   $("summary").textContent =
     active === "home"
       ? ""
