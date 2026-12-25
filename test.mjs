@@ -456,3 +456,27 @@ test("Memory Delta rejects corruption, wrong parents and untrusted outputs", asy
   patch[69]=255;patch[70]=255;
   await assert.rejects(restoreDelta(base,patch),/entry/);
 });
+
+import { unpack, differences } from "./public/history.js";
+test("Time Machine restores sibling branches and rejects damaged archives",async()=>{
+ const s={version:1,op:"product",n:64,seed:37};
+ const bytes=Uint8Array.from(compute(s).out).buffer;
+ const root=await forkRoot({s,id:idOf(s),digest:hash(Buffer.from(bytes))},bytes);
+ const edit=async(parent,index)=>{
+ const node=await forkBranch(parent,{index,op:"square",value:3});
+ node.patch=await packDelta(new Uint8Array(parent.out.buffer),new Uint8Array(node.out.buffer));
+ return node;
+ };
+ const a=await edit(root,1),b=await edit(a,2),c=await edit(a,3);
+ const entries=[a,b,c].map(({receipt,patch})=>({receipt,patch}));
+ const all=await unpack(root,entries);
+ assert.deepEqual(all[2].out,b.out);
+ assert.deepEqual(all[3].input,c.input);
+ assert.ok(differences(b.out,c.out).count>0);
+ assert.equal(await verifyFork(root,[root,a,c].map(n=>n.receipt)),c.receipt.revision);
+ await assert.rejects(unpack(root,[b]));
+ await assert.rejects(unpack(root,[a,a]));
+ await assert.rejects(unpack(root,[{...a,receipt:{...a.receipt,value:99}}]));
+ c.patch[75]^=1;
+ await assert.rejects(unpack(root,entries));
+});

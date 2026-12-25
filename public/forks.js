@@ -1,3 +1,4 @@
+import { timeline } from "./timeline.js";
 const $ = (k) => document.getElementById("fk" + k);
 export function forks(api, download, compare) {
   let worker,
@@ -6,10 +7,24 @@ export function forks(api, download, compare) {
     records = [],
     record,
     busy = false;
-  const status = (t) => ($("Status").textContent = t);
+  const refresh = timeline({
+    items: () => nodes,
+    select,
+    send,
+    task,
+    download,
+    audit,
+  });
+  const status = (t) => {
+    $("Status").textContent = t;
+    if (!current)
+      document.getElementById("tmStatus").textContent =
+        t + " Open Memory Forks to select a source.";
+  };
   async function task(fn) {
     if (busy) return;
     busy = true;
+    document.getElementById("tmDesk").inert = true;
     $("Source").disabled = true;
     $("Fields").disabled = true;
     $("Details").inert = $("Tree").inert = $("Bytes").disabled = true;
@@ -19,6 +34,7 @@ export function forks(api, download, compare) {
       status(e.message);
     } finally {
       busy = false;
+      document.getElementById("tmDesk").inert = false;
       $("Source").disabled = false;
       $("Fields").disabled = !current;
       $("Details").inert = $("Tree").inert = $("Bytes").disabled = false;
@@ -50,6 +66,7 @@ export function forks(api, download, compare) {
   $("Row").oninput = $("Col").oninput = cell;
   function select(item) {
     current = item;
+    refresh(item);
     const { receipt: r, out, full, actual } = item,
       parent = find(r.parent);
     $("Op").value = r.op || "square";
@@ -61,7 +78,7 @@ export function forks(api, download, compare) {
     $("Delta").hidden = !parent;
     $("Stats").textContent = "Verified published output · " + r.n + " × " + r.n;
     if (parent) {
-      $("Delta").onclick = () => compare(parent,item);
+      $("Delta").onclick = () => compare(parent, item);
       const delta = out.map((x, i) => x - parent.out[i]);
       const ctx = $("Canvas").getContext("2d");
       let scale = 0,
@@ -99,14 +116,16 @@ export function forks(api, download, compare) {
       $("Stats").textContent =
         changes.toLocaleString() +
         " output cells changed. " +
-        (full
-          ? (((full - actual) * 100) / full).toFixed(2) +
-            "% of transform operations saved · " +
-            actual.toLocaleString() +
-            " executed / " +
-            full.toLocaleString() +
-            " full."
-          : "Direct input edit · no transform.") +
+        (item.patch && full === undefined
+          ? "Restored from history."
+          : full
+            ? (((full - actual) * 100) / full).toFixed(2) +
+              "% of transform operations saved · " +
+              actual.toLocaleString() +
+              " executed / " +
+              full.toLocaleString() +
+              " full."
+            : "Direct input edit · no transform.") +
         " Source computation excluded.";
     }
     $("Hashes").replaceChildren();
@@ -159,6 +178,7 @@ export function forks(api, download, compare) {
     current = null;
     $("Delta").hidden = true;
     nodes = [];
+    refresh();
     $("Tree").replaceChildren();
     $("Stats").textContent = "";
     $("Figure").hidden = $("Details").hidden = $("Paid").hidden = true;

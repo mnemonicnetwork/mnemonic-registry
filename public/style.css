@@ -983,3 +983,15 @@ body:is([data-page="welcome"], [data-page="observatory"]) .resources {
 #mdReport,#mdStatus{font:14px/1.6 monospace}
 #delta button{text-decoration:underline}
 #mdMap{display:block;margin:16px 0} #delta button{scroll-margin-bottom:100px}
+#timeline{padding-bottom:140px}
+#timeline a,#timeline button:not(.primary){text-decoration:underline}
+#timeline code,#tmDiff,#tmStatus{font:13px/1.6 monospace;overflow-wrap:anywhere}
+#tmStatus{min-height:24px}
+#tmSeek{width:100%;accent-color:#127741;margin:18px 0}
+.tmGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tmGrid>*{display:grid;grid-template-rows:auto 48px auto;align-items:center;min-width:0}
+.tmGrid select,.tmGrid canvas{width:100%;min-width:0;image-rendering:pixelated}
+.tmButtons{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:24px 0}
+#timeline button{scroll-margin-bottom:120px}
+#tmFile{max-width:100%}
+@media(max-width:680px){.tmGrid{grid-template-columns:1fr 1fr;gap:10px}.tmGrid>*:last-child{grid-column:1/-1}.tmGrid canvas{max-width:240px}.tmGrid select{font-size:12px}#timeline h2{font-size:38px}}

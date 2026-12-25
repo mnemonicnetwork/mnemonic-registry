@@ -164,3 +164,11 @@ occupy the original seed slot. Version 1 proofs retain their original encoding.
 Open [Memory Delta](https://mnemonicsol.network/#delta) from a completed Memory Fork or supply two same-size Float32 matrices. Save the parent once and retain the child patch. Restore with the original parent and the .mdelta file. Compare against the child SHA-256 from an independent receipt when importing a patch. Embedded hashes alone do not establish who made a file.
 
 MD01 stores a four-byte magic, a one-byte encoding and two 32-byte SHA-256 digests. Encoding 0 stores ascending little-endian uint32 cell indices paired with four raw replacement bytes. Encoding 1 stores a row-major bit mask (low bit first) followed by replacement words in cell order. The smaller encoding wins, with ties going to 0. Savings compare patch bytes including metadata with a full child, assuming the parent is already available. Files stay local and registry storage remains unchanged.
+
+### Memory Time Machine
+
+Open [the timeline](https://mnemonicsol.network/#timeline) and choose **Fork this revision**. Run a fork and return to the timeline. Scrub through revisions or compare siblings using the two selectors. Revision numbers reflect creation order in the session. The parent label identifies the actual dependency.
+
+**Restore .f32** applies Memory Delta patches along the selected path and checks the input, output and revision hashes. **Verify full replay** independently recomputes the path from the registry source. A matching hash alone does not prove the calculation was correct.
+
+Save history before leaving the page or changing sources. The JSON archive holds receipts and patches for up to 63 forks, excluding the root. To reopen it, load the same source first, supplying your retrieved matrix for paid records. Keep archives private. Local histories are not published or synced to other devices.

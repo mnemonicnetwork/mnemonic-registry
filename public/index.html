@@ -72,7 +72,7 @@
       <a href="#welcome" class="menuLogo">◈</a
       ><a href="#welcome">Introduction</a><a href="#home">Visual explorer</a
       ><a href="#registry">Registry</a><a href="#compute">Compute</a
-      ><a href="/observatory.html">Observatory</a><a href="#forks">Memory Forks</a><a href="#delta">Memory Delta</a><a href="#evolution">Memory Evolution</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
+      ><a href="/observatory.html">Observatory</a><a href="#forks">Memory Forks</a><a href="#delta">Memory Delta</a><a href="#timeline">Memory Time Machine</a><a href="#evolution">Memory Evolution</a><a href="#compiler">Memory Compiler</a><a href="#fusion">Memory Fusion</a><a href="#recall">Partial Recall</a><a href="#lineage">Memory Lineage</a><a href="#mining">Memory Mining</a><a href="#storage">Storage</a><a href="#protocol">Protocol</a
       ><a href="https://github.com/mnemonicnetwork/mnemonic-registry" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/mnemonicnet" target="_blank" rel="noopener noreferrer" aria-label="Mnemonic Network on X">X</a>
       <button id="wallet">Connect wallet</button>
@@ -192,6 +192,22 @@
       </section>
     </div>
   </main>
+<main id="timeline" hidden>
+<small>13　/　Revision history</small><h2>Memory Time Machine</h2>
+<p>Move through your forks in creation order. Compare any two outputs or branch from an earlier revision. <a href="#forks">Choose source in Memory Forks</a></p>
+<p id="tmStatus" role="status">Loading source…</p>
+<div id="tmDesk" hidden>
+<div class="bar"><button id="tmBack">Previous</button><b id="tmStep"></b><button id="tmNext">Next</button></div>
+<input type="range" id="tmSeek" aria-label="Revision" min="0" step="1">
+<div class="tmGrid"><label>Compare from<select id="tmFrom"></select><canvas id="tmA"></canvas></label>
+<label>Selected revision<select id="tmTo"></select><canvas id="tmB"></canvas></label>
+<div>Difference<small id="tmInfo"></small><canvas id="tmD"></canvas></div></div>
+<p id="tmDiff"></p><small>Each map scales independently. Green shows positive values, black negative.</small>
+<p>Selected SHA-256 <code id="tmHash"></code></p>
+<div class="tmButtons"><button class="primary" id="tmBranch">Fork this revision</button><button id="tmRestore">Restore .f32</button><button id="tmAudit">Verify full replay</button><button id="tmExport">Save history</button></div>
+<section><label>Open history for this source <input id="tmFile" type="file" accept=".json"></label>
+<p>History lasts for this session. Save before switching sources or reloading. History files include edits and patches. Keep them private and retain the original matrix for paid sources.</p>
+<a id="tmRegistry">Source record</a> <code id="tmSource"></code></section></div></main>
 <main id="delta" hidden>
 <small>12　/　Incremental storage</small><h2>Memory Delta</h2>
 <p>Keep the parent and store only the edits. <a class="lLink" href="#forks">Create a fork</a> and choose Memory Delta, or compare two files here.</p>
@@ -216,7 +232,7 @@
 <section>
 <label>Published output<select id="fkSource"></select></label>
 <div id="fkPaid" hidden>Choose the .f32 file from your paid retrieval. <a id="fkBuy">Retrieve from registry</a><input type="file" id="fkBytes" accept=".f32"></div>
-<h3>Branches</h3><div id="fkTree"></div>
+<h3>Branches</h3><a class="lLink" href="#timeline">Memory Time Machine</a><div id="fkTree"></div>
 <figure id="fkFigure" hidden><canvas id="fkCanvas" width="900" height="300"></canvas><figcaption>Parent　 /　 Child　 /　 Difference<br>Green is positive, black is negative. Shared scale.</figcaption></figure>
 <p id="fkStats"></p><button hidden id="fkDelta" class="lLink">Open in Memory Delta</button>
 </section>
@@ -232,7 +248,7 @@
 <div id="fkDetails" hidden><div id="fkHashes"></div>
 <button id="fkVerify">Verify full path</button> · <button id="fkSave">Export receipts</button> · <button id="fkOut">Download matrix</button>
 <label>Verify a receipt chain against this source<input type="file" id="fkFile" accept=".json"></label></div>
-<p>Branches stay in this session. Export the path before changing sources. Verification recomputes every transform from the verified registry output.</p>
+<p>Branches stay in this session. Save history in Memory Time Machine before changing sources. Verification recomputes every transform from the verified registry output.</p>
 </section></div></main>
   <main id="evolution" hidden>
     <small>10　/　Version history</small>

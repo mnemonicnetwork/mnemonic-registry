@@ -13,7 +13,7 @@ const assets = new Map(
     "observatory.html",
     "app.js",
     "evolution.js",
-    "delta.js","delta-ui.js","forks.js","fork-worker.js",
+    "history.js","timeline.js","delta.js","delta-ui.js","forks.js","fork-worker.js",
     "evolution-worker.js",
     "fusion.js",
     "compiler.js",

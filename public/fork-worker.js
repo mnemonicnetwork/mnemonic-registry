@@ -1,3 +1,5 @@
+import { encode } from "./delta.js";
+import { unpack } from "./history.js";
 import { digest } from "./plan.js";
 import { multiply } from "./math.js";
 const hash = (x) => digest(new TextEncoder().encode(JSON.stringify(x)));
@@ -118,6 +120,14 @@ if (typeof self !== "undefined" && typeof document === "undefined") {
     start;
   self.onmessage = async ({ data: d }) => {
     try {
+      if (d.imported) {
+        const prior = Array.from(nodes.values()).slice(1);
+        const all = await unpack(start, [...prior, ...d.imported]);
+        const added = all.slice(nodes.size);
+        for (const item of added) nodes.set(item.receipt.revision, item);
+        self.postMessage({ added });
+        return;
+      }
       if (d.chain) {
         self.postMessage({ verified: await verify(start, d.chain) });
         return;
@@ -125,7 +135,14 @@ if (typeof self !== "undefined" && typeof document === "undefined") {
       const item = d.record
         ? await root(d.record, d.bytes)
         : await branch(nodes.get(d.parent), d);
-      if (d.record) start = item;
+      if (d.record) {
+        start = item;
+        nodes.clear();
+      } else
+        item.patch = await encode(
+          new Uint8Array(nodes.get(d.parent).out.buffer),
+          new Uint8Array(item.out.buffer),
+        );
       nodes.set(item.receipt.revision, item);
       self.postMessage({ item });
     } catch (e) {

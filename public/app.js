@@ -85,7 +85,7 @@ const pages = [
     "storage",
     "lineage",
     "evolution",
-    "forks","delta",
+    "forks","delta","timeline",
     "compiler",
     "fusion",
     "recall",
@@ -126,7 +126,7 @@ function route() {
   frame = 0;
   menu(false);
   if (active === "evolution") openEvolution(id);
-  if(active==="forks") openForks(id);
+  if(active==="forks"||active==="timeline") openForks(id);
   if (active === "fusion" && records.length) loadFusion(id);
   if (active === "lineage" && records.length) showLineage();
   if (active === "mining") loadMining();
@@ -165,7 +165,7 @@ function route() {
           .join("");
   if (active === "welcome")
     $("views").innerHTML =
-      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#forks">Forks</a><a href="#delta">Delta</a><a href="#evolution">Evolution</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
+      '<a href="#registry">Registry</a><a href="#compute">Compute</a><a href="#lineage">Lineage</a><a href="#forks">Forks</a><a href="#delta">Delta</a><a href="#timeline">Time Machine</a><a href="#evolution">Evolution</a><a href="#compiler">Compiler</a><a href="#fusion">Fusion</a><a href="#recall">Partial Recall</a>';
   $("summary").textContent =
     active === "home"
       ? ""
