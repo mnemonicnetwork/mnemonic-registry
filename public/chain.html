@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Mnemonic Chain · Mnemonic Network</title>
+  <link rel="stylesheet" href="/style.css" />
+  <body data-page="observatory">
+    <header>
+      <a href="/#welcome" class="mark" aria-label="Mnemonic Network home"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 40 40"
+          fill="currentColor"
+        >
+          <rect x="3" y="3" width="4" height="4" opacity="1" />
+          <rect x="8" y="3" width="4" height="4" opacity="1" />
+          <rect x="13" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="3" width="4" height="4" opacity="1" />
+          <rect x="33" y="3" width="4" height="4" opacity="1" />
+          <rect x="3" y="8" width="4" height="4" opacity="1" />
+          <rect x="8" y="8" width="4" height="4" opacity="1" />
+          <rect x="13" y="8" width="4" height="4" opacity="1" />
+          <rect x="18" y="8" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="8" width="4" height="4" opacity="1" />
+          <rect x="28" y="8" width="4" height="4" opacity="1" />
+          <rect x="33" y="8" width="4" height="4" opacity="1" />
+          <rect x="3" y="13" width="4" height="4" opacity="1" />
+          <rect x="8" y="13" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="13" width="4" height="4" opacity="1" />
+          <rect x="18" y="13" width="4" height="4" opacity="1" />
+          <rect x="23" y="13" width="4" height="4" opacity="1" />
+          <rect x="28" y="13" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="13" width="4" height="4" opacity="1" />
+          <rect x="3" y="18" width="4" height="4" opacity="1" />
+          <rect x="8" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="18" width="4" height="4" opacity="1" />
+          <rect x="23" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="18" width="4" height="4" opacity="1" />
+          <rect x="3" y="23" width="4" height="4" opacity="1" />
+          <rect x="8" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="23" width="4" height="4" opacity="1" />
+          <rect x="18" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="23" width="4" height="4" opacity="1" />
+          <rect x="28" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="23" width="4" height="4" opacity="1" />
+          <rect x="3" y="28" width="4" height="4" opacity="1" />
+          <rect x="8" y="28" width="4" height="4" opacity="1" />
+          <rect x="13" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="28" width="4" height="4" opacity="1" />
+          <rect x="33" y="28" width="4" height="4" opacity="1" />
+          <rect x="3" y="33" width="4" height="4" opacity="1" />
+          <rect x="8" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="33" width="4" height="4" opacity="1" /></svg></a
+      ><a href="/#welcome" class="brand">Mnemonic Network</a>
+<a href="/">Registry</a></header>
+<style>
+#ledger{width:min(1080px,90%);margin:110px auto 64px;overflow-wrap:anywhere}
+#ledger h1{font:normal clamp(42px,8vw,98px)/1 News;letter-spacing:-.05em;margin:24px 0}
+#ledger p{font:22px/1.35 News;max-width:680px}
+#ledger :is(small,pre,summary,button,a){font:13px/1.6 Mono}
+#ledger pre{white-space:pre-wrap}
+#ledger button{padding:10px 18px;background:#9ef9b4;border-radius:30px;margin:12px 16px 20px 0}
+#ledger a{text-decoration:underline}
+#ledger details{border-top:1px solid #aaa;padding:17px 0}
+#ledger summary{cursor:pointer}
+</style>
+<div id="ledger"><small>PHASE 01 / LOCAL DEVNET SNAPSHOT</small>
+<h1>Mnemonic Chain</h1>
+<p>Inspect the computations recorded on our local development chain. Recompute each matrix in your browser and compare its fingerprint and output with the published snapshot.</p>
+<small id="info"></small><br>
+<button id="check" disabled>Verify all results</button><a href="/chain.json" download>Download receipts</a>
+<p id="status" role="status">Loading receipts…</p>
+<div id="list"></div>
+<p>This checks the math against the file. It does not verify chain consensus or transaction inclusion. The development node runs privately.</p></div>
+<script type="module">
+const check=document.querySelector('#check'), status=document.querySelector('#status')
+try{
+ const {chain,address,receipts}=await (await fetch('/chain.json')).json()
+ document.querySelector('#info').textContent='CHAIN '+chain+' / '+address
+ const items=receipts.map(r=>{
+ const box=document.createElement('details'), title=document.createElement('summary'), body=document.createElement('pre')
+ title.textContent='Block '+r.block+' / '+r.s.op+' / '+r.s.n+' × '+r.s.n+' / '+r.id.slice(0,12)
+ body.textContent=JSON.stringify(r,null,2)
+ box.append(title,body);document.querySelector('#list').append(box);return title
+ })
+ status.textContent=items.length+' recorded computations'
+ check.disabled=false
+ check.onclick=()=>{
+ check.disabled=true;status.textContent='Recomputing…'
+ const w=new Worker('/chain-worker.js',{type:'module'})
+ const end=msg=>{status.textContent=msg;check.disabled=false;w.terminate()}
+ w.onerror=()=>end('Verification interrupted')
+ w.onmessage=({data})=>{
+ if(data.error)return end(data.error)
+ const title=items[data.i];if(!title.textContent.endsWith('Verified'))title.textContent+=' / Verified'
+ if(data.i===items.length-1)end(items.length+' of '+items.length+' results verified')
+ }
+ w.postMessage(receipts)
+ }
+}catch{status.textContent='Snapshot unavailable'}
+</script></body></html>

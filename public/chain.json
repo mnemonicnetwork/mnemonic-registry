@@ -1,0 +1,154 @@
+{
+  "chain": 771907,
+  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "receipts": [
+    {
+      "id": "6187faab83516b558f2722e75d3cf93d55a8bace2d5addacfc8480f9f52d54cb",
+      "s": {
+        "version": 1,
+        "op": "product",
+        "n": 256,
+        "seed": 42
+      },
+      "price": 0,
+      "digest": "71e6fddc06128ec2350b98c315e5fa7a8df2504dfd68a9fb117510c30b3cbe5c",
+      "tx": "0x20f05602b543eb58532f01af59188f0b64a737676eaa501737e762c7e25e3aa5",
+      "block": 2
+    },
+    {
+      "id": "fa7711dc935671902def34b993c97a0269853e257787a12c1f279cb888d72c62",
+      "s": {
+        "version": 1,
+        "op": "relu",
+        "n": 256,
+        "seed": 42
+      },
+      "price": 0,
+      "digest": "30caa27f3cf6c9dc6546f52665cea2f3aebc7a91da2ec58df1cf0c92d6637774",
+      "tx": "0x7c62509a6713eb6494d292707dda6ad290bddad84f90b690d905f51c00e40f75",
+      "block": 3
+    },
+    {
+      "id": "b14079762a0dfd1c58e1dbf84d07bbed088dd14bee34e86f4fa8fa130f3bb416",
+      "s": {
+        "version": 1,
+        "op": "gram",
+        "n": 128,
+        "seed": 81
+      },
+      "price": 0,
+      "digest": "2b2caa5d39ecd49845a0feb2fc01ea3be655d5d779206e460a17cd8f75ec6fc9",
+      "tx": "0x6fcb3447eaedcd3831cafd6abf637475d3cc9637a16ea32db114d1ffb66bf444",
+      "block": 4
+    },
+    {
+      "id": "94d9fc12998e7634f384a3d369e35f3a87ce878ca874b36c91bdcf231b434e54",
+      "s": {
+        "version": 1,
+        "op": "square",
+        "n": 256,
+        "seed": 37
+      },
+      "price": 0,
+      "digest": "d6d09efdf95f9932df941ae52dc2cd0a6416dc07fba838ba9486c2d8985b905b",
+      "tx": "0xe537583a2bcac253bee38b7a037d37c21ef8a5c1ab8692d4064ce98141bd5e3c",
+      "block": 5
+    },
+    {
+      "id": "5c9ac96e258d267b1ca521789c21feb93314fa4f6b49c3ce3629de21a84f95c1",
+      "s": {
+        "version": 1,
+        "op": "product",
+        "n": 128,
+        "seed": 71
+      },
+      "price": 0,
+      "digest": "0bd2478bf56920ce01cf41ca4c2549bb3025fe5595a6a2c53a62eb795852c7c4",
+      "tx": "0x221c7c427b09b3665f32edb241dae2f71ba18efc7ba11047020ed61b108a0bc5",
+      "block": 6
+    },
+    {
+      "id": "3dc995c427acc7a699d69b278aa50ff7dca2ad3d7cacb7caa0a4d5bfd396bcda",
+      "s": {
+        "version": 1,
+        "op": "gram",
+        "n": 256,
+        "seed": 42
+      },
+      "price": 0,
+      "digest": "429cee04114ed6c05b9e7d89057dd3c3184169973bd95e99e5926b2577209f20",
+      "tx": "0x53f7ac15023e6d5d2141f8948208c9c27b6a106b122ddf9e9386d73be32f8b52",
+      "block": 7
+    },
+    {
+      "id": "463176b678e23a0bb67cfc82228c19cbd1e85c0db0a137c0651fcddef2f1559b",
+      "s": {
+        "version": 2,
+        "op": "mean",
+        "n": 256,
+        "inputs": [
+          "3dc995c427acc7a699d69b278aa50ff7dca2ad3d7cacb7caa0a4d5bfd396bcda",
+          "94d9fc12998e7634f384a3d369e35f3a87ce878ca874b36c91bdcf231b434e54",
+          "fa7711dc935671902def34b993c97a0269853e257787a12c1f279cb888d72c62"
+        ]
+      },
+      "depth": 1,
+      "price": 0,
+      "digest": "d96df1ee84092ace216fea8825b9bff2ac1f6d581b57f1bd90da06f2f7a6ad1f",
+      "tx": "0xa409dd7ed256d2cd3478119076b55fb02059f0d340fedae2b2d1e0af82552a1c",
+      "block": 8
+    },
+    {
+      "id": "355d99dc71fadac25c5f41f5d43bc3cc9a105379323d802b1079530ec7d78d25",
+      "s": {
+        "version": 2,
+        "op": "sum",
+        "n": 256,
+        "inputs": [
+          "463176b678e23a0bb67cfc82228c19cbd1e85c0db0a137c0651fcddef2f1559b",
+          "3dc995c427acc7a699d69b278aa50ff7dca2ad3d7cacb7caa0a4d5bfd396bcda"
+        ]
+      },
+      "depth": 2,
+      "price": 0,
+      "digest": "4813313770f3662518c2e7e6156cf3b37d1ad80f7c4d3815930270646172db2b",
+      "tx": "0x85b85fb16d77fc2fc43f3d0e7dcdf6b247e03bb868439157593e7bee17c3a00d",
+      "block": 9
+    },
+    {
+      "id": "ea9d38cbf15d375a879813eb0046e45859797008f1857bc820ded158dc0c50c8",
+      "s": {
+        "version": 2,
+        "op": "mean",
+        "n": 256,
+        "inputs": [
+          "355d99dc71fadac25c5f41f5d43bc3cc9a105379323d802b1079530ec7d78d25",
+          "463176b678e23a0bb67cfc82228c19cbd1e85c0db0a137c0651fcddef2f1559b",
+          "3dc995c427acc7a699d69b278aa50ff7dca2ad3d7cacb7caa0a4d5bfd396bcda"
+        ]
+      },
+      "depth": 3,
+      "price": 0,
+      "digest": "672717f39f04920e91aed4792f371f1d70507d51e3ef4e224fbab8456c627797",
+      "tx": "0xfe56212b19ff0bc4c7016dc6758383359230cd81e40bd10ba08d7a21bbdb5466",
+      "block": 10
+    },
+    {
+      "id": "d60baabdc03748746bd52a0a03fc4b0e37316b14ebae02a04fdbc29af51a8b67",
+      "s": {
+        "version": 2,
+        "op": "sum",
+        "n": 256,
+        "inputs": [
+          "ea9d38cbf15d375a879813eb0046e45859797008f1857bc820ded158dc0c50c8",
+          "355d99dc71fadac25c5f41f5d43bc3cc9a105379323d802b1079530ec7d78d25"
+        ]
+      },
+      "depth": 4,
+      "price": 0,
+      "digest": "5116d87034e8bb07cf28215fc595a555e748c31f6917f411ae041b34dd78a9e3",
+      "tx": "0x87126ba19f26e44ef2adb50bd1bb54e9403e02219309e622bd143eefcdae4ca7",
+      "block": 11
+    }
+  ]
+}
