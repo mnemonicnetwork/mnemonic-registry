@@ -1,1 +1,20 @@
-{"name":"mnemo-devnet","private":true,"type":"module","dependencies":{"@foundry-rs/anvil":"1.7.1","ethers":"6.18.0","solc":"0.8.30"},"scripts":{"start":"anvil --host 127.0.0.1 --port 18545 --chain-id 771907 --silent --state ./data/state.json --state-interval 5","sync":"node sync.mjs","test":"node --test trial.mjs","prestart":"mkdir -p data"}}
+{
+  "name": "mnemo-devnet",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@foundry-rs/anvil": "1.7.1",
+    "ethers": "6.18.0",
+    "solc": "0.8.30"
+  },
+  "scripts": {
+    "start": "anvil --host 127.0.0.1 --port 18545 --chain-id 771907 --silent --state ./data/state.json --state-interval 5",
+    "sync": "node sync.mjs",
+    "test": "node --test trial.mjs",
+    "prestart": "mkdir -p data",
+    "qbft:init": "node phase3/node.mjs init",
+    "qbft:start": "node phase3/node.mjs start",
+    "qbft:drill": "node phase3/drill.mjs",
+    "qbft:verify": "node phase3/verify.mjs"
+  }
+}

@@ -23,10 +23,13 @@ export const rpc=new JsonRpcProvider('http://127.0.0.1:18545')
 export async function factory(){
   if(await rpc.send('eth_chainId',[])!== '0x'+(771907).toString(16) ||
      !(await rpc.send('web3_clientVersion',[])).toLowerCase().includes('anvil')) throw Error('Expected local Anvil')
+  return compile('shanghai',await rpc.getSigner(0))
+}
+export function compile(evmVersion,signer){
   const build=JSON.parse(solc.compile(JSON.stringify({language:'Solidity',
     sources:{'Memory.sol':{content:readFileSync(new URL('./Memory.sol',import.meta.url),'utf8')}},
-    settings:{evmVersion:'shanghai',outputSelection:{'*':{'*':['abi','evm.bytecode.object']}}}})))
+    settings:{evmVersion,outputSelection:{'*':{'*':['abi','evm.bytecode.object']}}}})))
   if(!build.contracts) throw Error(JSON.stringify(build.errors))
   const c=build.contracts['Memory.sol'].Memory
-  return new ContractFactory(c.abi,c.evm.bytecode.object,await rpc.getSigner(0))
+  return new ContractFactory(c.abi,c.evm.bytecode.object,signer)
 }
