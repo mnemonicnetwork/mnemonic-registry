@@ -7,6 +7,10 @@ Use Node 24. Install dependencies in the parent and run npm ci here. Run npm sta
 
 Sync reads open entries in insertion order, recomputes matrices and fusions, checks fingerprints and SHA-256 digests, then writes missing commitments. Parents must precede children. Inspect data/receipts.json for transaction hashes and blocks. Rerun after interruptions. The local writer is trusted. The contract checks uniqueness and parent existence, not numerical correctness. Test accounts are publicly known. No tensor bytes or paid records are submitted.
 
+## Phase 2 · Read-only explorer
+
+[Search the archive, export receipts and verify the recorded workload](phase2/README.md). The explorer uses the Phase 3 testnet as its event source.
+
 ## Phase 3 · Local multi-validator testnet
 
 [Reproduce the four-validator run and inspect the genesis and report](phase3/README.md). Public hosting is pending.

@@ -1,0 +1,7 @@
+# Phase 2 · Read-only explorer
+
+Run npm ci and npm run build in the repository root. Start the site with PORT=18942 node server.mjs and open http://127.0.0.1:18942/explorer.html. The checked-in export works without validators. Search by block, transaction, workload ID, result digest or operation. Select a computation to inspect its inputs, navigate dependencies and download its JSON receipt.
+
+From chain, run npm ci and npm run explorer:test. To refresh this particular export, run npm run explorer:sync with the four original Phase 3 RPCs running on loopback. The indexer pins the public QBFT report and the Phase 1 input specifications. Fresh networks have different checkpoints and require their own trusted report. The sync reads logs and transaction receipts from genesis to block 23, checks contract state, compares four node histories, recomputes all results, and atomically replaces the archive only on success. It never signs transactions.
+
+The browser worker independently recomputes Float32 outputs using a separate implementation from the registry. It checks the supplied block links and checkpoint hashes against the accompanying report. It relies on the publisher for that report and block headers. It does not verify validator signatures, reconstruct Ethereum transaction tries, prove transaction inclusion cryptographically or track the current head. Receipt exports are references for comparison against the archive, not standalone consensus proofs.

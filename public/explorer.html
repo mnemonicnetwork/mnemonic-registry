@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Block explorer · Mnemonic Network</title>
+  <link rel="stylesheet" href="/style.css" />
+  <body data-page="observatory">
+    <header>
+      <a href="/#welcome" class="mark" aria-label="Mnemonic Network home"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 40 40"
+          fill="currentColor"
+        >
+          <rect x="3" y="3" width="4" height="4" opacity="1" />
+          <rect x="8" y="3" width="4" height="4" opacity="1" />
+          <rect x="13" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="3" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="3" width="4" height="4" opacity="1" />
+          <rect x="33" y="3" width="4" height="4" opacity="1" />
+          <rect x="3" y="8" width="4" height="4" opacity="1" />
+          <rect x="8" y="8" width="4" height="4" opacity="1" />
+          <rect x="13" y="8" width="4" height="4" opacity="1" />
+          <rect x="18" y="8" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="8" width="4" height="4" opacity="1" />
+          <rect x="28" y="8" width="4" height="4" opacity="1" />
+          <rect x="33" y="8" width="4" height="4" opacity="1" />
+          <rect x="3" y="13" width="4" height="4" opacity="1" />
+          <rect x="8" y="13" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="13" width="4" height="4" opacity="1" />
+          <rect x="18" y="13" width="4" height="4" opacity="1" />
+          <rect x="23" y="13" width="4" height="4" opacity="1" />
+          <rect x="28" y="13" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="13" width="4" height="4" opacity="1" />
+          <rect x="3" y="18" width="4" height="4" opacity="1" />
+          <rect x="8" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="18" width="4" height="4" opacity="1" />
+          <rect x="23" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="18" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="18" width="4" height="4" opacity="1" />
+          <rect x="3" y="23" width="4" height="4" opacity="1" />
+          <rect x="8" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="23" width="4" height="4" opacity="1" />
+          <rect x="18" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="23" width="4" height="4" opacity="1" />
+          <rect x="28" y="23" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="23" width="4" height="4" opacity="1" />
+          <rect x="3" y="28" width="4" height="4" opacity="1" />
+          <rect x="8" y="28" width="4" height="4" opacity="1" />
+          <rect x="13" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="28" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="28" width="4" height="4" opacity="1" />
+          <rect x="33" y="28" width="4" height="4" opacity="1" />
+          <rect x="3" y="33" width="4" height="4" opacity="1" />
+          <rect x="8" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="13" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="18" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="23" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="28" y="33" width="4" height="4" opacity="0.11" />
+          <rect x="33" y="33" width="4" height="4" opacity="1" /></svg></a
+      ><a href="/#welcome" class="brand">Mnemonic Network</a>
+      <a href="/">Registry</a>
+    </header>
+    <style>
+      #ledger {
+        width: min(1080px, 90%);
+        margin: 110px auto 64px;
+        overflow-wrap: anywhere;
+      }
+      #ledger h1 {
+        font: normal clamp(42px, 8vw, 98px)/1 News;
+        letter-spacing: -0.05em;
+        margin: 24px 0;
+      }
+      #ledger p {
+        font: 22px/1.35 News;
+        max-width: 680px;
+      }
+      #ledger :is(small, pre, summary, button, a) {
+        font: 13px/1.6 Mono;
+      }
+      #ledger pre {
+        white-space: pre-wrap;
+      }
+      #ledger button {
+        padding: 10px 18px;
+        background: #9ef9b4;
+        border-radius: 30px;
+        margin: 12px 16px 20px 0;
+      }
+      #ledger a {
+        text-decoration: underline;
+      }
+      #ledger details {
+        border-top: 1px solid #aaa;
+        padding: 17px 0;
+      }
+      #ledger summary {
+        cursor: pointer;
+      }
+    </style>
+    <style>
+      #ledger input {
+        width: 100%;
+        padding: 15px;
+        border: 1px solid #888;
+        background: white;
+        font: 14px Mono;
+      }
+      #ledger #strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(57px, 1fr));
+        gap: 5px;
+        margin: 16px 0;
+      }
+      #ledger #strip a {
+        padding: 13px 0;
+        background: #eee;
+        text-align: center;
+        text-decoration: none;
+      }
+      #ledger #strip .written {
+        background: #9ef9b4;
+      }
+      #ledger #strip [aria-current] {
+        color: white;
+        background: black;
+      }
+      #ledger a {
+        text-decoration: underline;
+      }
+      #ledger article {
+        border-top: 1px solid;
+        padding: 20px 0;
+      }
+      #ledger h2 {
+        font: 36px News;
+        margin: 10px 0;
+      }
+      #ledger pre {
+        margin: 10px 0;
+      }
+      #ledger #report {
+        background: #f5f5ef;
+        padding: 16px;
+        margin: 14px 0;
+      }
+    </style>
+    <div id="ledger">
+      <small>PHASE 02　 /　 QBFT SNAPSHOT　 /　 771908</small>
+      <h1>Block explorer</h1>
+      <p>
+        Follow ten computations from their inputs to the final sum. This
+        read-only snapshot covers blocks 0–23 of the four-validator local
+        testnet.
+      </p>
+      <button id="run" disabled>Verify snapshot</button>　<a
+        href="/block-history.json"
+        download
+        >Download archive</a
+      >　<a href="/chain.html">Phase 1</a>
+      <div id="report" role="status">Loading blocks…</div>
+      <input
+        type="search"
+        id="search"
+        placeholder="Block number, hash, transaction, fingerprint or operation"
+        aria-label="Search blocks and computations"
+      />
+      <div id="strip"></div>
+      <small
+        >Mint marks blocks with registry events. Select a block to inspect
+        it.</small
+      >
+      <div id="results"></div>
+      <p>
+        Verification checks the published block links, checkpoints and receipts,
+        then recomputes outputs locally. It does not authenticate validator
+        signatures or query live consensus.
+      </p>
+    </div>
+    <script type="module" src="/explorer.js"></script>
+  </body>
+</html>
