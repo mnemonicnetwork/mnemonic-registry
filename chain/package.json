@@ -12,9 +12,9 @@
     "sync": "node sync.mjs",
     "test": "node --test trial.mjs",
     "prestart": "mkdir -p data",
-    "qbft:init": "node phase3/node.mjs init",
-    "qbft:start": "node phase3/node.mjs start",
-    "qbft:drill": "node phase3/drill.mjs",
-    "qbft:verify": "node phase3/verify.mjs"
+    "qbft:init": "node phase2/node.mjs init",
+    "qbft:start": "node phase2/node.mjs start",
+    "qbft:drill": "node phase2/drill.mjs",
+    "qbft:verify": "node phase2/verify.mjs"
   }
 }

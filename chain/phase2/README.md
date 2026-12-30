@@ -1,4 +1,4 @@
-# Phase 3 · Four-validator registry testnet
+# Phase 2 · Four-validator registry testnet
 
 ## Scope and framework
 
@@ -33,4 +33,4 @@ The independent verifier reads each node's logs, compares block hashes, checks t
 
 [Genesis](../../public/qbft-genesis.json) · [Report and transaction hashes](../../public/qbft-report.json) · [Inputs](../../public/chain.json)
 
-Run 771908 recorded nine results in 4.52 seconds, including client confirmation time. The tenth was included at block 19 with validator four offline. All nodes matched at height 21 after restart and height 23 after restoring the older database. A second process verified ten event histories and output digests per validator after a full cluster restart. The input file contains Phase 1 transaction IDs. Use the Phase 3 report for the new chain's transactions.
+Run 771908 recorded nine results in 4.52 seconds, including client confirmation time. The tenth was included at block 19 with validator four offline. All nodes matched at height 21 after restart and height 23 after restoring the older database. A second process verified ten event histories and output digests per validator after a full cluster restart. The input file contains Phase 1 transaction IDs. Use the Phase 2 report for the new chain's transactions.
