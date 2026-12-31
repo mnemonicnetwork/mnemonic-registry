@@ -11,7 +11,7 @@ const assets = new Map(
   [
     "index.html",
     "observatory.html",
-    "chain.html","chain.json","chain-worker.js","explorer.html","explorer.js","audit.js","audit-worker.js","block-history.json","qbft-report.json","qbft-genesis.json",
+    "chain.html","chain.json","chain-worker.js","explorer.html","explorer.js","batch.js","audit.js","audit-worker.js","block-history.json","qbft-report.json","qbft-genesis.json",
     "app.js",
     "evolution.js",
     "history.js","timeline.js","delta.js","delta-ui.js","forks.js","fork-worker.js",

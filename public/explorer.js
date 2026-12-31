@@ -1,3 +1,4 @@
+import { batch, verify } from "./batch.js";
 const get = (id) => document.getElementById(id);
 const run = get("run"),
   search = get("search"),
@@ -19,6 +20,13 @@ try {
     }),
   );
   const { blocks, records } = data;
+  const tree = await batch(data);
+  const panel = document.createElement("section");
+  status.after(panel);
+  add(panel, "h3", "Phase 4 · Solana devnet");
+  add(panel, "p", "Local batch root · No devnet confirmation attached");
+  add(panel, "pre", tree.root).style.overflowWrap = "anywhere";
+  add(panel, "p", "Open a computation to check its inclusion in this batch.");
   status.textContent =
     "Four local nodes agreed at export. Verify this copy in your browser.";
   run.disabled = false;
@@ -148,6 +156,37 @@ try {
             ),
         );
         a.download = r.id + ".json";
+        const proof = tree.proofs[records.indexOf(r)];
+        details.append("　");
+        const check = add(details, "button", "Verify inclusion");
+        const result = add(details, "p", "");
+        result.setAttribute("role", "status");
+        check.onclick = async () => {
+          result.textContent = (await verify(tree.root, tree.header, r, proof))
+            ? "Included in local root · " +
+              proof.path.length +
+              " sibling hashes checked"
+            : "Inclusion failed";
+        };
+        add(
+          details,
+          "a",
+          "Download proof",
+          "data:application/json;charset=utf-8," +
+            encodeURIComponent(
+              JSON.stringify(
+                {
+                  version: "mnemo/v1",
+                  root: tree.root,
+                  header: tree.header,
+                  record: r,
+                  proof,
+                },
+                null,
+                2,
+              ),
+            ),
+        ).download = r.id + ".proof.json";
       }
     }
     if (!out.querySelector("article"))

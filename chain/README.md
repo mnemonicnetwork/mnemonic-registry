@@ -21,3 +21,11 @@ Sync reads open entries in insertion order, recomputes matrices and fusions, che
 3. Independent verification. Add a read-only explorer, receipt export, and a second process that reconstructs dependencies from logs and recomputes results independently. Detect stale forks, altered results and missing data.
 4. Solana integration. Anchor finalized batch roots on devnet. Verify inclusion and reject duplicate settlement. Keep the existing MNEMO mint and SOL payments on Solana. Decide separately whether any new gas asset is needed.
 5. Public network. Require independent operators, security review, measured hosting costs, upgrade governance, recovery drills and explicit mainnet approval before accepting value.
+
+## Phase 4 · Solana devnet checkpoint pilot
+
+From the repository root run `node --test chain/phase4/test.mjs`. Open /explorer.html and expand a record to verify its path or download the proof. The computed root must be compared with a trusted signed memo to establish publication. A local path alone proves no finality.
+
+Use a dedicated disposable key at ~/.config/solana/mnemo-devnet.json. Run `node chain/phase4/anchor.mjs` to audit the archive and inspect rent, then append `--publish` to anchor on devnet. Keep the resulting receipt.json. If confirmation is interrupted, inspect the printed marker's transaction history before retrying.
+
+The signed memo commits the source chain, registry, genesis, checkpoint height and hash, count and Merkle root. The same transaction creates a zero-byte Memo-owned marker seeded by signer, chain and height. A second creation fails atomically. This is a single-publisher pilot. A different signer can create another marker, and prefunding the address can block publication. Verify the expected signer, successful marker creation and memo together. No funds are settled, no validator signatures checked and no mainnet operations supported.
