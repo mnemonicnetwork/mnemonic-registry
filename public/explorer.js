@@ -1,3 +1,4 @@
+import { recoveryPanel } from "./recovery-ui.js";
 import { batch, verify } from "./batch.js";
 const get = (id) => document.getElementById(id);
 const run = get("run"),
@@ -23,6 +24,7 @@ try {
   const tree = await batch(data);
   const panel = document.createElement("section");
   status.after(panel);
+  recoveryPanel(panel, report, source.receipts);
   add(panel, "h3", "Phase 4 · Solana devnet");
   add(panel, "p", "Local batch root · No devnet confirmation attached");
   add(panel, "pre", tree.root).style.overflowWrap = "anywhere";

@@ -29,3 +29,19 @@ From the repository root run `node --test chain/phase4/test.mjs`. Open /explorer
 Use a dedicated disposable key at ~/.config/solana/mnemo-devnet.json. Run `node chain/phase4/anchor.mjs` to audit the archive and inspect rent, then append `--publish` to anchor on devnet. Keep the resulting receipt.json. If confirmation is interrupted, inspect the printed marker's transaction history before retrying.
 
 The signed memo commits the source chain, registry, genesis, checkpoint height and hash, count and Merkle root. The same transaction creates a zero-byte Memo-owned marker seeded by signer, chain and height. A second creation fails atomically. This is a single-publisher pilot. A different signer can create another marker, and prefunding the address can block publication. Verify the expected signer, successful marker creation and memo together. No funds are settled, no validator signatures checked and no mainnet operations supported.
+
+## Phase 5 · Testnet archive recovery
+
+Open /explorer.html to verify the published archive or choose an original block-history.json backup. Local files stay in the browser. The downloadable JSON report contains the checkpoint root and file digest, not a signed attestation.
+
+From the repository root with Node 24, run:
+
+```sh
+node --test chain/phase5/test.mjs
+node chain/phase5/restore.mjs public/block-history.json recovered.json
+node chain/phase5/restore.mjs recovered.json
+```
+
+Use a trusted checkout. The source file must match the exact bytes of the reviewed export, including whitespace. The verifier checks the file pin, replays computations using the bundled inputs and report, and compares the rebuilt batch root with the Phase 4 pin. The optional destination must be new. Keep the original backup until the new copy passes verification.
+
+This restores the explorer archive only. It does not recover a Besu database or signing keys, verify public consensus, or prove independent operator participation. Operator onboarding, multi-host recovery, governance, hosting costs, security review and mainnet approval remain open.
